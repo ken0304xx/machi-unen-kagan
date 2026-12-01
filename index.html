@@ -298,48 +298,19 @@
         <button class="side-nav-btn" id="next-btn">進む</button>
     </div>
 
-            <div id="tips-modal" onclick="closeTips()">
-                <div id="tips-card" onclick="event.stopPropagation()">
-                    <div id="tips-title"></div>
-                    <div id="tips-body"></div>
-                    <button id="tips-close" onclick="closeTips()">閉じる</button>
-                </div>
-            </div>
+    <div id="tips-modal" onclick="closeTips()">
+        <div id="tips-card" onclick="event.stopPropagation()">
+            <div id="tips-title"></div>
+            <div id="tips-body"></div>
+            <button id="tips-close" onclick="closeTips()">閉じる</button>
+        </div>
+    </div>
 
-    <script>
-        (function loadScenarioByQuery() {
-            const params = new URLSearchParams(location.search);
-            const page = params.get("page");
-
-            if (page === "2") {
-                document.write('<script src="./scenario2.js"><\/script>');
-                return;
-            }
-
-            document.write('<script src="./scenario.js"><\/script>');
-            document.write('<script src="./scenario2.js"><\/script>');
-        })();
-    </script>
-    <script>
-        (function mergeScenario2IfNeeded() {
-            const page = new URLSearchParams(location.search).get("page");
-            if (page === "2") return;
-
-            if (Array.isArray(window.SCENARIO2) && Array.isArray(window.SCENARIO)) {
-                window.SCENARIO.push(...window.SCENARIO2);
-            }
-            for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
-                const sub = window[key + "2"];
-                if (sub && typeof sub === "object" && window[key] && typeof window[key] === "object") {
-                    Object.assign(window[key], sub);
-                }
-            }
-        })();
-    </script>
     <script>
         let displayPages = [];
         let currentDisplayPageIndex = 0;
         let visibleChunkCount = 1;
+        let isScenarioInitialized = false;
 
         const isSoundOn = true;
         let currentBgmSrc = "";
@@ -501,7 +472,6 @@
             const src = dict[seName] || seName;
             if (!src) return;
 
-            // 同一音源が再生終了済み（または停止中）なら先頭から再生し、再生中なら重ね再生する
             const existing = activeSeBySrc.get(src);
             if (existing && existing.ended) {
                 existing.currentTime = 0;
@@ -568,8 +538,6 @@
             const tags = extractAudioTags(rawChunkText);
             if (tags.length === 0) return;
 
-            // SEは到達・再到達のたびに再生（再生終了済みなら先頭から、再生中なら重ねて再生）
-            // BGMは同時再生可能かつ重複発火を抑止
             tags.forEach((tag) => {
                 if (tag.type === "se") {
                     playSe(tag.name);
@@ -656,13 +624,15 @@
         }
 
         function rebuildDisplayPages(preserveSceneIndex = 0) {
+            if (!Array.isArray(window.SCENARIO)) return;
+
             const prevHtml = storyTextEl.innerHTML;
             const prevOverflowY = textScreenEl.style.overflowY;
             textScreenEl.style.overflowY = "hidden";
 
             const pages = [];
 
-            SCENARIO.forEach((scene, sceneIndex) => {
+            window.SCENARIO.forEach((scene, sceneIndex) => {
                 const allChunks = splitTextIntoChunks(scene.text || "");
                 const buckets = [];
                 let currentBucket = [];
@@ -762,6 +732,7 @@
         }
 
         function applySceneMedia(scene, { restoreSceneBgm = false } = {}) {
+            if (!scene) return;
             resetBgFadeOut();
             const isSameBg = (scene.bgType === lastBgType && scene.bgValue === lastBgValue);
             const noScroll = isScrollDisabled(scene);
@@ -814,7 +785,6 @@
 
             const targetBgm = scene.bgm || "";
             if (restoreSceneBgm) {
-                // 「戻る」操作時: 現在再生中がSCENARIO定義と異なれば最初から再生、同じなら継続
                 if (targetBgm !== currentBgmSrc) {
                     setBgmSource(targetBgm, { forceRestart: true });
                 } else if (currentBgmSrc) {
@@ -832,7 +802,7 @@
             currentDisplayPageIndex = pageIndex;
 
             const page = displayPages[currentDisplayPageIndex];
-            const scene = SCENARIO[page.sceneIndex];
+            const scene = window.SCENARIO[page.sceneIndex];
 
             visibleChunkCount = startAtFirstChunk ? 1 : page.chunks.length;
 
@@ -842,7 +812,6 @@
             if (!fromBack) {
                 triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, { allowBgm: true });
             } else {
-                // 「戻る」操作時はSCENARIO定義BGMを基準とするためタグ由来のBGM上書きは抑止し、SEのみ再生
                 triggeredBgmChunkKeys.add(`${currentDisplayPageIndex}:0`);
                 triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, { allowBgm: false });
             }
@@ -902,7 +871,7 @@
 
             const isAtPageEnd = visibleChunkCount >= page.chunks.length;
             const hasNextDisplayPage = currentDisplayPageIndex < displayPages.length - 1;
-            const scene = SCENARIO[page.sceneIndex];
+            const scene = window.SCENARIO[page.sceneIndex];
 
             if (isAtPageEnd && hasNextDisplayPage && scene && scene.bgFadeOut === true) {
                 isBgFadingOut = true;
@@ -939,7 +908,7 @@
             } else if (visibleChunkCount > 1) {
                 visibleChunkCount = 1;
                 renderCurrentChunks();
-                const scene = SCENARIO[displayPages[currentDisplayPageIndex]?.sceneIndex];
+                const scene = window.SCENARIO[displayPages[currentDisplayPageIndex]?.sceneIndex];
                 if (scene) {
                     const targetBgm = scene.bgm || "";
                     if (targetBgm !== currentBgmSrc) {
@@ -964,7 +933,7 @@
 
         function openTips(word) {
             ensureBgmPlaying();
-            const tip = TIPS_DICT[word];
+            const tip = (typeof TIPS_DICT !== "undefined") ? TIPS_DICT[word] : null;
             const titleEl = document.getElementById("tips-title");
             const bodyEl = document.getElementById("tips-body");
 
@@ -1025,7 +994,6 @@
                 return true;
             }
 
-            // 最後のSCENARIO内にいる場合は末尾チャンクまで進める
             const page = displayPages[currentDisplayPageIndex];
             if (page && visibleChunkCount < page.chunks.length) {
                 const prevCount = visibleChunkCount;
@@ -1123,11 +1091,56 @@
         window.addEventListener("pointercancel", stopFastForward);
         window.addEventListener("blur", stopFastForward);
 
-        window.addEventListener("load", () => {
-            nudgeAddressBar();
-            rebuildDisplayPages(0);
-            loadDisplayPage(0, true);
-        });
+        function loadScriptSequential(src) {
+            return new Promise((resolve) => {
+                const script = document.createElement("script");
+                script.src = src;
+                script.onload = () => resolve(true);
+                script.onerror = () => resolve(false);
+                document.body.appendChild(script);
+            });
+        }
+
+        function mergeLoadedScenarios(isPage2) {
+            if (isPage2) {
+                if (!Array.isArray(window.SCENARIO) && Array.isArray(window.SCENARIO2)) {
+                    window.SCENARIO = window.SCENARIO2;
+                }
+                for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
+                    if (!window[key] && window[key + "2"] && typeof window[key + "2"] === "object") {
+                        window[key] = window[key + "2"];
+                    }
+                }
+                return;
+            }
+
+            if (Array.isArray(window.SCENARIO) && Array.isArray(window.SCENARIO2)) {
+                window.SCENARIO.push(...window.SCENARIO2);
+            }
+            for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
+                const base = window[key];
+                const extra = window[key + "2"];
+                if (base && typeof base === "object" && extra && typeof extra === "object") {
+                    Object.assign(base, extra);
+                }
+            }
+        }
+
+        async function initScenarioApp(preserveSceneIndex = 0, resetToStart = true) {
+            if (!isScenarioInitialized) {
+                const isPage2 = new URLSearchParams(location.search).get("page") === "2";
+                const targets = isPage2 ? ["./scenario2.js"] : ["./scenario.js", "./scenario2.js"];
+                for (const file of targets) {
+                    await loadScriptSequential(file);
+                }
+                mergeLoadedScenarios(isPage2);
+                isScenarioInitialized = true;
+            }
+
+            rebuildDisplayPages(preserveSceneIndex);
+            const startPageIndex = resetToStart ? 0 : currentDisplayPageIndex;
+            loadDisplayPage(startPageIndex, true);
+        }
 
         window.addEventListener("orientationchange", () => {
             setTimeout(() => {
@@ -1145,8 +1158,7 @@
             loadDisplayPage(currentDisplayPageIndex, true);
         });
 
-        rebuildDisplayPages(0);
-        loadDisplayPage(0, true);
+        initScenarioApp(0, true);
     </script>
 </body>
 </html>
