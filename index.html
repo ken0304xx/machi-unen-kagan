@@ -347,6 +347,37 @@
             nextBtn.disabled = true;
         }
 
+        function getGlobalScenario() {
+            if (Array.isArray(window.SCENARIO)) return window.SCENARIO;
+            if (typeof SCENARIO !== "undefined" && Array.isArray(SCENARIO)) {
+                window.SCENARIO = SCENARIO;
+                return window.SCENARIO;
+            }
+            return null;
+        }
+
+        function getGlobalScenario2() {
+            if (Array.isArray(window.SCENARIO2)) return window.SCENARIO2;
+            if (typeof SCENARIO2 !== "undefined" && Array.isArray(SCENARIO2)) {
+                window.SCENARIO2 = SCENARIO2;
+                return window.SCENARIO2;
+            }
+            return null;
+        }
+
+        function getDictValue(key) {
+            if (window[key] !== undefined) return window[key];
+            try {
+                const val = Function(`return typeof ${key} !== "undefined" ? ${key} : undefined;`)();
+                if (val !== undefined) {
+                    window[key] = val;
+                }
+                return val;
+            } catch (_) {
+                return undefined;
+            }
+        }
+
         function isTipsOpen() {
             return tipsModalEl.style.display === "flex";
         }
@@ -474,7 +505,7 @@
 
         function playSe(seName) {
             if (!isSoundOn || !seName) return;
-            const dict = (typeof SE_DICT !== "undefined") ? SE_DICT : {};
+            const dict = getDictValue("SE_DICT") || {};
             const src = dict[seName] || seName;
             if (!src) return;
 
@@ -505,7 +536,7 @@
                 return;
             }
 
-            const dict = (typeof BGM_DICT !== "undefined") ? BGM_DICT : {};
+            const dict = getDictValue("BGM_DICT") || {};
             const src = dict[trimmed] || trimmed;
             if (!src) return;
 
@@ -630,7 +661,8 @@
         }
 
         function rebuildDisplayPages(preserveSceneIndex = 0) {
-            if (!Array.isArray(window.SCENARIO)) return;
+            const scenarioList = getGlobalScenario();
+            if (!Array.isArray(scenarioList)) return;
 
             const prevHtml = storyTextEl.innerHTML;
             const prevOverflowY = textScreenEl.style.overflowY;
@@ -639,7 +671,7 @@
             const pages = [];
             const availableHeight = textScreenEl.clientHeight;
 
-            window.SCENARIO.forEach((scene, sceneIndex) => {
+            scenarioList.forEach((scene, sceneIndex) => {
                 const allChunks = splitTextIntoChunks((scene && scene.text) || "");
                 const buckets = [];
                 let currentBucket = [];
@@ -809,11 +841,13 @@
         }
 
         function loadDisplayPage(pageIndex, startAtFirstChunk = true, { fromBack = false } = {}) {
+            const scenarioList = getGlobalScenario();
+            if (!Array.isArray(scenarioList)) return;
             if (pageIndex < 0 || pageIndex >= displayPages.length) return;
             currentDisplayPageIndex = pageIndex;
 
             const page = displayPages[currentDisplayPageIndex];
-            const scene = window.SCENARIO[page.sceneIndex];
+            const scene = scenarioList[page.sceneIndex];
 
             visibleChunkCount = startAtFirstChunk ? 1 : page.chunks.length;
 
@@ -880,9 +914,10 @@
             const page = displayPages[currentDisplayPageIndex];
             if (!page) return;
 
+            const scenarioList = getGlobalScenario();
             const isAtPageEnd = visibleChunkCount >= page.chunks.length;
             const hasNextDisplayPage = currentDisplayPageIndex < displayPages.length - 1;
-            const scene = window.SCENARIO[page.sceneIndex];
+            const scene = scenarioList ? scenarioList[page.sceneIndex] : null;
 
             if (isAtPageEnd && hasNextDisplayPage && scene && scene.bgFadeOut === true) {
                 isBgFadingOut = true;
@@ -914,12 +949,13 @@
                 return;
             }
 
+            const scenarioList = getGlobalScenario();
             if (currentDisplayPageIndex > 0) {
                 loadDisplayPage(currentDisplayPageIndex - 1, true, { fromBack: true });
             } else if (visibleChunkCount > 1) {
                 visibleChunkCount = 1;
                 renderCurrentChunks();
-                const scene = window.SCENARIO[displayPages[currentDisplayPageIndex]?.sceneIndex];
+                const scene = scenarioList ? scenarioList[displayPages[currentDisplayPageIndex]?.sceneIndex] : null;
                 if (scene) {
                     const targetBgm = scene.bgm || "";
                     if (targetBgm !== currentBgmSrc) {
@@ -944,7 +980,8 @@
 
         function openTips(word) {
             ensureBgmPlaying();
-            const tip = (typeof TIPS_DICT !== "undefined") ? TIPS_DICT[word] : null;
+            const dict = getDictValue("TIPS_DICT");
+            const tip = dict ? dict[word] : null;
             const titleEl = document.getElementById("tips-title");
             const bodyEl = document.getElementById("tips-body");
 
@@ -1113,26 +1150,37 @@
         }
 
         function mergeLoadedScenarios(isPage2) {
+            const s1 = getGlobalScenario();
+            const s2 = getGlobalScenario2();
+
             if (isPage2) {
-                if (!Array.isArray(window.SCENARIO) && Array.isArray(window.SCENARIO2)) {
-                    window.SCENARIO = window.SCENARIO2;
+                if (!Array.isArray(window.SCENARIO) && Array.isArray(s2)) {
+                    window.SCENARIO = s2;
                 }
                 for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
-                    if (!window[key] && window[key + "2"] && typeof window[key + "2"] === "object") {
-                        window[key] = window[key + "2"];
+                    const extra = getDictValue(key + "2");
+                    if (!getDictValue(key) && extra && typeof extra === "object") {
+                        window[key] = extra;
                     }
                 }
                 return;
             }
 
-            if (Array.isArray(window.SCENARIO) && Array.isArray(window.SCENARIO2)) {
-                window.SCENARIO.push(...window.SCENARIO2);
+            if (Array.isArray(s1) && Array.isArray(s2)) {
+                window.SCENARIO = [...s1, ...s2];
+            } else if (Array.isArray(s1)) {
+                window.SCENARIO = s1;
+            } else if (Array.isArray(s2)) {
+                window.SCENARIO = s2;
             }
+
             for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
-                const base = window[key];
-                const extra = window[key + "2"];
-                if (base && typeof base === "object" && extra && typeof extra === "object") {
-                    Object.assign(base, extra);
+                const base = getDictValue(key);
+                const extra = getDictValue(key + "2");
+                if (base && typeof base === "object") {
+                    window[key] = extra && typeof extra === "object" ? Object.assign({}, base, extra) : base;
+                } else if (extra && typeof extra === "object") {
+                    window[key] = extra;
                 }
             }
         }
@@ -1149,7 +1197,8 @@
                     mergeLoadedScenarios(isPage2);
                     isScenarioInitialized = true;
 
-                    if (!Array.isArray(window.SCENARIO) || window.SCENARIO.length === 0) {
+                    const scenarioList = getGlobalScenario();
+                    if (!Array.isArray(scenarioList) || scenarioList.length === 0) {
                         const statusText = Object.entries(results)
                             .map(([k, v]) => `${k}: ${v ? "OK" : "NG"}`)
                             .join(", ");
