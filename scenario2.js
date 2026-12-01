@@ -1,3 +1,9 @@
+const SE_DICT2 = {
+};
+
+const BGM_DICT2 = {
+};
+
 const TIPS_DICT2 = {
     "新陳代謝": {
         title: "新陳代謝【しんちんたいしゃ】",
