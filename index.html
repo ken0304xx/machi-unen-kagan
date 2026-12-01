@@ -307,6 +307,23 @@
     </div>
 
     <script src="./scenario.js"></script>
+    <script src="./scenario2.js"></script>
+    <script>
+        (function mergeScenario2Data() {
+            if (typeof SCENARIO2 !== "undefined" && Array.isArray(SCENARIO2) && typeof SCENARIO !== "undefined" && Array.isArray(SCENARIO)) {
+                SCENARIO.push(...SCENARIO2);
+            }
+            if (typeof SE_DICT2 !== "undefined" && SE_DICT2 && typeof SE_DICT !== "undefined" && SE_DICT) {
+                Object.assign(SE_DICT, SE_DICT2);
+            }
+            if (typeof BGM_DICT2 !== "undefined" && BGM_DICT2 && typeof BGM_DICT !== "undefined" && BGM_DICT) {
+                Object.assign(BGM_DICT, BGM_DICT2);
+            }
+            if (typeof TIPS_DICT2 !== "undefined" && TIPS_DICT2 && typeof TIPS_DICT !== "undefined" && TIPS_DICT) {
+                Object.assign(TIPS_DICT, TIPS_DICT2);
+            }
+        })();
+    </script>
     <script>
         let displayPages = [];
         let currentDisplayPageIndex = 0;
