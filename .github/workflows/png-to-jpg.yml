@@ -41,11 +41,14 @@ jobs:
             exit 0
           fi
 
+          mkdir -p "assets/images/jpg"
+
           while IFS= read -r png_path; do
             [ -z "$png_path" ] && continue
             [ -f "$png_path" ] || continue
 
-            jpg_path="${png_path%.png}.jpg"
+            base_name=$(basename "${png_path%.png}")
+            jpg_path="assets/images/jpg/${base_name}.jpg"
             magick "$png_path" -background "#050505" -flatten -quality 85 -strip "$jpg_path"
             echo "Converted: $png_path -> $jpg_path"
           done <<< "$CHANGED_PNGS"
@@ -56,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- 'assets/images/*.jpg'
+          git add -- 'assets/images/jpg/*.jpg'
 
           if git diff --staged --quiet; then
             echo "No JPG changes to commit."
