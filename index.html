@@ -293,6 +293,10 @@
                     <div id="story-text"></div>
                 </div>
             </div>
+        </div>
+
+        <button class="side-nav-btn" id="next-btn">進む</button>
+    </div>
 
             <div id="tips-modal" onclick="closeTips()">
                 <div id="tips-card" onclick="event.stopPropagation()">
@@ -301,26 +305,34 @@
                     <button id="tips-close" onclick="closeTips()">閉じる</button>
                 </div>
             </div>
-        </div>
 
-        <button class="side-nav-btn" id="next-btn">進む</button>
-    </div>
-
-    <script src="./scenario.js"></script>
-    <script src="./scenario2.js"></script>
     <script>
-        (function mergeScenario2Data() {
-            if (typeof SCENARIO2 !== "undefined" && Array.isArray(SCENARIO2) && typeof SCENARIO !== "undefined" && Array.isArray(SCENARIO)) {
-                SCENARIO.push(...SCENARIO2);
+        (function loadScenarioByQuery() {
+            const params = new URLSearchParams(location.search);
+            const page = params.get("page");
+
+            if (page === "2") {
+                document.write('<script src="./scenario2.js"><\/script>');
+                return;
             }
-            if (typeof SE_DICT2 !== "undefined" && SE_DICT2 && typeof SE_DICT !== "undefined" && SE_DICT) {
-                Object.assign(SE_DICT, SE_DICT2);
+
+            document.write('<script src="./scenario.js"><\/script>');
+            document.write('<script src="./scenario2.js"><\/script>');
+        })();
+    </script>
+    <script>
+        (function mergeScenario2IfNeeded() {
+            const page = new URLSearchParams(location.search).get("page");
+            if (page === "2") return;
+
+            if (Array.isArray(window.SCENARIO2) && Array.isArray(window.SCENARIO)) {
+                window.SCENARIO.push(...window.SCENARIO2);
             }
-            if (typeof BGM_DICT2 !== "undefined" && BGM_DICT2 && typeof BGM_DICT !== "undefined" && BGM_DICT) {
-                Object.assign(BGM_DICT, BGM_DICT2);
-            }
-            if (typeof TIPS_DICT2 !== "undefined" && TIPS_DICT2 && typeof TIPS_DICT !== "undefined" && TIPS_DICT) {
-                Object.assign(TIPS_DICT, TIPS_DICT2);
+            for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
+                const sub = window[key + "2"];
+                if (sub && typeof sub === "object" && window[key] && typeof window[key] === "object") {
+                    Object.assign(window[key], sub);
+                }
             }
         })();
     </script>
