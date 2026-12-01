@@ -341,6 +341,12 @@
         const nextBtn = document.getElementById("next-btn");
         const tipsModalEl = document.getElementById("tips-modal");
 
+        function showFatalError(message) {
+            storyTextEl.textContent = message;
+            prevBtn.disabled = true;
+            nextBtn.disabled = true;
+        }
+
         function isTipsOpen() {
             return tipsModalEl.style.display === "flex";
         }
@@ -631,9 +637,10 @@
             textScreenEl.style.overflowY = "hidden";
 
             const pages = [];
+            const availableHeight = textScreenEl.clientHeight;
 
             window.SCENARIO.forEach((scene, sceneIndex) => {
-                const allChunks = splitTextIntoChunks(scene.text || "");
+                const allChunks = splitTextIntoChunks((scene && scene.text) || "");
                 const buckets = [];
                 let currentBucket = [];
 
@@ -641,7 +648,11 @@
                     const candidateChunks = currentBucket.concat(chunk);
                     storyTextEl.innerHTML = formatTipsHtml(candidateChunks.join(""));
 
-                    if (currentBucket.length > 0 && textScreenEl.scrollHeight > textScreenEl.clientHeight) {
+                    if (
+                        currentBucket.length > 0 &&
+                        availableHeight > 0 &&
+                        textScreenEl.scrollHeight > availableHeight
+                    ) {
                         buckets.push(currentBucket);
                         currentBucket = [chunk];
                     } else {
@@ -1127,19 +1138,33 @@
         }
 
         async function initScenarioApp(preserveSceneIndex = 0, resetToStart = true) {
-            if (!isScenarioInitialized) {
-                const isPage2 = new URLSearchParams(location.search).get("page") === "2";
-                const targets = isPage2 ? ["./scenario2.js"] : ["./scenario.js", "./scenario2.js"];
-                for (const file of targets) {
-                    await loadScriptSequential(file);
-                }
-                mergeLoadedScenarios(isPage2);
-                isScenarioInitialized = true;
-            }
+            try {
+                if (!isScenarioInitialized) {
+                    const isPage2 = new URLSearchParams(location.search).get("page") === "2";
+                    const targets = isPage2 ? ["./scenario2.js"] : ["./scenario.js", "./scenario2.js"];
+                    const results = {};
+                    for (const file of targets) {
+                        results[file] = await loadScriptSequential(file);
+                    }
+                    mergeLoadedScenarios(isPage2);
+                    isScenarioInitialized = true;
 
-            rebuildDisplayPages(preserveSceneIndex);
-            const startPageIndex = resetToStart ? 0 : currentDisplayPageIndex;
-            loadDisplayPage(startPageIndex, true);
+                    if (!Array.isArray(window.SCENARIO) || window.SCENARIO.length === 0) {
+                        const statusText = Object.entries(results)
+                            .map(([k, v]) => `${k}: ${v ? "OK" : "NG"}`)
+                            .join(", ");
+                        showFatalError(`シナリオデータが読み込めませんでした（${statusText}）`);
+                        return;
+                    }
+                }
+
+                rebuildDisplayPages(preserveSceneIndex);
+                const startPageIndex = resetToStart ? 0 : currentDisplayPageIndex;
+                loadDisplayPage(startPageIndex, true);
+            } catch (err) {
+                console.error("initScenarioApp error:", err);
+                showFatalError(`初期化エラーが発生しました: ${err && err.message ? err.message : String(err)}`);
+            }
         }
 
         window.addEventListener("orientationchange", () => {
