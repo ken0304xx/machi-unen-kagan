@@ -318,8 +318,9 @@
         let lastBgType = "";
         let lastBgValue = "";
 
-        // BGMタグの重複発火防止用管理（キー: `${pageIndex}:${chunkIndex}`）
+        // BGMタグおよびbgValueタグの重複発火防止用管理（キー: `${pageIndex}:${chunkIndex}`）
         const triggeredBgmChunkKeys = new Set();
+        const triggeredBgChunkKeys = new Set();
 
         const bgContainer = document.getElementById("bg-container");
         const bgVideo = document.getElementById("bg-video");
@@ -543,6 +544,67 @@
             setBgmSource(src, { forceRestart: true });
         }
 
+        const BG_VALUE_TAG_REGEX = /<bgValue(?:\s+([^>]*))?>/gi;
+
+        function extractBgValues(rawText) {
+            const values = [];
+            if (!rawText) return values;
+            BG_VALUE_TAG_REGEX.lastIndex = 0;
+            let match;
+            while ((match = BG_VALUE_TAG_REGEX.exec(rawText)) !== null) {
+                const rawUrl = (match[1] || "").trim().replace(/^["']|["']$/g, "");
+                values.push(rawUrl);
+            }
+            return values;
+        }
+
+        function stripBgTags(rawText) {
+            if (!rawText) return "";
+            BG_VALUE_TAG_REGEX.lastIndex = 0;
+            return rawText.replace(BG_VALUE_TAG_REGEX, "");
+        }
+
+        function applyBgValueImage(imageUrl, scene = null) {
+            resetBgFadeOut();
+            const trimmedUrl = (imageUrl || "").trim();
+
+            if (!trimmedUrl) {
+                bgVideo.style.display = "none";
+                bgVideo.pause();
+                stopPanAnimation();
+                bgContainer.style.backgroundImage = "none";
+                bgContainer.style.background = "#0b0b0b";
+
+                lastBgType = "color";
+                lastBgValue = "";
+                return;
+            }
+
+            const noScroll = isScrollDisabled(scene);
+            applyNoScrollFitMode(scene);
+
+            bgVideo.style.display = "none";
+            bgVideo.pause();
+            bgContainer.style.background = noScroll ? "#050505" : "";
+            bgContainer.style.backgroundImage = `url('${trimmedUrl}')`;
+
+            lastBgType = "image";
+            lastBgValue = trimmedUrl;
+
+            restartPanAnimation(scene);
+        }
+
+        function clearTriggeredBgKeysFrom(pageIndex, fromChunkIndex = 0) {
+            for (let p = pageIndex; p < displayPages.length; p++) {
+                const page = displayPages[p];
+                if (!page) continue;
+                const startIdx = (p === pageIndex) ? fromChunkIndex : 0;
+                for (let c = startIdx; c < page.chunks.length; c++) {
+                    triggeredBgChunkKeys.delete(`${p}:${c}`);
+                }
+            }
+        }
+
         function extractAudioTags(rawText) {
             const tags = [];
             if (!rawText) return tags;
@@ -571,10 +633,12 @@
             return rawText.replace(/<(se(?:\s+[^>]+)?|bgm(?:\s+[^>]*)?)>/gi, "");
         }
 
-        function executeTagsInChunk(rawChunkText, { allowBgm = true } = {}) {
-            const tags = extractAudioTags(rawChunkText);
-            if (tags.length === 0) return;
+        function stripControlTags(rawText) {
+            return stripBgTags(stripAudioTags(rawText));
+        }
 
+        function executeTagsInChunk(rawChunkText, { allowBgm = true, allowBg = true, scene = null } = {}) {
+            const tags = extractAudioTags(rawChunkText);
             tags.forEach((tag) => {
                 if (tag.type === "se") {
                     playSe(tag.name);
@@ -582,11 +646,20 @@
                     applyBgmTag(tag.name);
                 }
             });
+
+            if (allowBg) {
+                const bgValues = extractBgValues(rawChunkText);
+                if (bgValues.length > 0) {
+                    applyBgValueImage(bgValues[bgValues.length - 1], scene);
+                }
+            }
         }
 
-        function triggerNewlyVisibleChunks(pageIndex, fromCount, toCount, { allowBgm = true } = {}) {
+        function triggerNewlyVisibleChunks(pageIndex, fromCount, toCount, { allowBgm = true, allowBg = true } = {}) {
             const page = displayPages[pageIndex];
             if (!page) return;
+            const scenarioList = getGlobalScenario();
+            const scene = scenarioList ? scenarioList[page.sceneIndex] : null;
 
             for (let idx = fromCount; idx < toCount; idx++) {
                 const key = `${pageIndex}:${idx}`;
@@ -594,7 +667,17 @@
                 if (shouldRunBgm) {
                     triggeredBgmChunkKeys.add(key);
                 }
-                executeTagsInChunk(page.chunks[idx] || "", { allowBgm: shouldRunBgm });
+
+                const shouldRunBg = allowBg && !triggeredBgChunkKeys.has(key);
+                if (shouldRunBg) {
+                    triggeredBgChunkKeys.add(key);
+                }
+
+                executeTagsInChunk(page.chunks[idx] || "", {
+                    allowBgm: shouldRunBgm,
+                    allowBg: shouldRunBg,
+                    scene
+                });
             }
         }
 
@@ -607,7 +690,7 @@
         }
 
         function formatTipsHtml(rawText) {
-            const cleanText = stripAudioTags(rawText);
+            const cleanText = stripControlTags(rawText);
             return cleanText.replace(/\[\[(.*?)(?:\|(.*?))?\]\]/g, (match, key, label) => {
                 const displayLabel = label || key;
                 return `<span class="tips-word" onclick="openTips('${key}')">${displayLabel}</span>`;
@@ -615,7 +698,7 @@
         }
 
         function appendPageTurnIconToText(rawText) {
-            const cleanText = stripAudioTags(rawText);
+            const cleanText = stripControlTags(rawText);
             const iconHtml = `<span class="page-turn-icon" aria-hidden="true">📄</span>`;
             const trailingNewlinesMatch = cleanText.match(/\n+$/);
             if (trailingNewlinesMatch) {
@@ -637,8 +720,9 @@
                     const end = i + 1;
                     const piece = rawText.slice(start, end);
                     if (
-                        piece.replace(/<(?:se(?:\s+[^>]+)?|bgm(?:\s+[^>]*)?)>/gi, "").replace(/\s+/g, "").length > 0 ||
-                        extractAudioTags(piece).length > 0
+                        stripControlTags(piece).replace(/\s+/g, "").length > 0 ||
+                        extractAudioTags(piece).length > 0 ||
+                        extractBgValues(piece).length > 0
                     ) {
                         chunks.push(piece);
                     }
@@ -650,8 +734,9 @@
             if (start < rawText.length) {
                 const tail = rawText.slice(start);
                 if (
-                    tail.replace(/<(?:se(?:\s+[^>]+)?|bgm(?:\s+[^>]*)?)>/gi, "").replace(/\s+/g, "").length > 0 ||
-                    extractAudioTags(tail).length > 0
+                    stripControlTags(tail).replace(/\s+/g, "").length > 0 ||
+                    extractAudioTags(tail).length > 0 ||
+                    extractBgValues(tail).length > 0
                 ) {
                     chunks.push(tail);
                 }
@@ -712,6 +797,7 @@
 
             displayPages = pages;
             triggeredBgmChunkKeys.clear();
+            triggeredBgChunkKeys.clear();
 
             const targetIndex = displayPages.findIndex(p => p.sceneIndex === preserveSceneIndex);
             currentDisplayPageIndex = targetIndex >= 0 ? targetIndex : 0;
@@ -774,10 +860,10 @@
             bgContainer.style.opacity = "1";
         }
 
-        function applySceneMedia(scene, { restoreSceneBgm = false } = {}) {
+        function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false } = {}) {
             if (!scene) return;
             resetBgFadeOut();
-            const isSameBg = (scene.bgType === lastBgType && scene.bgValue === lastBgValue);
+            const isSameBg = !forceApplyBg && (scene.bgType === lastBgType && scene.bgValue === lastBgValue);
             const noScroll = isScrollDisabled(scene);
             const isMovie = isMovieBgType(scene.bgType);
             applyNoScrollFitMode(scene);
@@ -852,13 +938,20 @@
             visibleChunkCount = startAtFirstChunk ? 1 : page.chunks.length;
 
             renderCurrentChunks();
-            applySceneMedia(scene, { restoreSceneBgm: fromBack });
+            applySceneMedia(scene, { restoreSceneBgm: fromBack, forceApplyBg: fromBack });
 
             if (!fromBack) {
-                triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, { allowBgm: true });
+                triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, {
+                    allowBgm: true,
+                    allowBg: true
+                });
             } else {
+                clearTriggeredBgKeysFrom(currentDisplayPageIndex, 0);
                 triggeredBgmChunkKeys.add(`${currentDisplayPageIndex}:0`);
-                triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, { allowBgm: false });
+                triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, {
+                    allowBgm: false,
+                    allowBg: false
+                });
             }
 
             updateNavButtons();
@@ -893,7 +986,10 @@
                 const prevCount = visibleChunkCount;
                 visibleChunkCount++;
                 renderCurrentChunks();
-                triggerNewlyVisibleChunks(currentDisplayPageIndex, prevCount, visibleChunkCount);
+                triggerNewlyVisibleChunks(currentDisplayPageIndex, prevCount, visibleChunkCount, {
+                    allowBgm: true,
+                    allowBg: true
+                });
                 updateNavButtons();
             } else if (currentDisplayPageIndex < displayPages.length - 1) {
                 loadDisplayPage(currentDisplayPageIndex + 1, true, { fromBack: false });
@@ -954,15 +1050,11 @@
                 loadDisplayPage(currentDisplayPageIndex - 1, true, { fromBack: true });
             } else if (visibleChunkCount > 1) {
                 visibleChunkCount = 1;
+                clearTriggeredBgKeysFrom(currentDisplayPageIndex, 1);
                 renderCurrentChunks();
                 const scene = scenarioList ? scenarioList[displayPages[currentDisplayPageIndex]?.sceneIndex] : null;
                 if (scene) {
-                    const targetBgm = scene.bgm || "";
-                    if (targetBgm !== currentBgmSrc) {
-                        setBgmSource(targetBgm, { forceRestart: true });
-                    } else if (currentBgmSrc) {
-                        ensureBgmPlaying();
-                    }
+                    applySceneMedia(scene, { restoreSceneBgm: true, forceApplyBg: true });
                 }
                 updateNavButtons();
             }
@@ -1047,7 +1139,10 @@
                 const prevCount = visibleChunkCount;
                 visibleChunkCount = page.chunks.length;
                 renderCurrentChunks();
-                triggerNewlyVisibleChunks(currentDisplayPageIndex, prevCount, visibleChunkCount, { allowBgm: true });
+                triggerNewlyVisibleChunks(currentDisplayPageIndex, prevCount, visibleChunkCount, {
+                    allowBgm: true,
+                    allowBg: true
+                });
                 updateNavButtons();
                 return true;
             }
