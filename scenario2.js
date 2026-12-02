@@ -565,14 +565,35 @@ const SCENARIO2 = [
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
         text: "よく調べている。\n聞きながら、老人は庭下駄をつっかけて庭へ降りる。",
         bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203097.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "「しかし、あなたはすべて逃げ切っています」\n老人は庭先の車椅子に座った。\n「状況は限りなくクロに近いのに、いつも黒子を使って巧みに逃げ切る。毎度トカゲのシッポ切り」\n老人は車椅子を動かして、さらに庭へ進み出る。\n「新聞は黒子代理の名人と書いた。クロコダイリの大トカゲ……ついたあだ名が、クロコダイルのワニ治郎」",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "今日も空は青く、風はさわやかで、心地良い。",
+        bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203098.jpg",
         bgm: ""
     },
     {
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
-        text: "「しかし、あなたはすべて逃げ切っています」\n老人は庭先の車椅子に座った。\n「状況は限りなくクロに近いのに、いつも黒子を使って巧みに逃げ切る。毎度トカゲのシッポ切り」\n老人は車椅子を動かして、さらに庭へ進み出る。\n「新聞は黒子代理の名人と書いた。クロコダイリの大トカゲ……ついたあだ名が、クロコダイルのワニ治郎」\n今日も空は青く、風はさわやかで、心地良い。\n「寝ないで下さい、海塚さん！」\n心地よさそうな大イビキだ。蒲団の主はすっかり眠り込んでいるらしい。\n「海塚さん、都合悪くなるとタヌキ寝入りですか」若者は辛抱強い性格と見える。\n「ヨシ、それなら持久戦だ」\n老人はのんびりと空を見上げた。\n「[[孤雲野鶴]]」\n流れる雲を眺めて、この八十年の人生について想った。",
+        text: "「寝ないで下さい、海塚さん！」\n心地よさそうな大イビキだ。蒲団の主はすっかり眠り込んでいるらしい。\n「海塚さん、都合悪くなるとタヌキ寝入りですか」若者は辛抱強い性格と見える。\n「ヨシ、それなら持久戦だ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "老人はのんびりと空を見上げた。\n「[[孤雲野鶴]]」\n流れる雲を眺めて、この八十年の人生について想った。",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203099.jpg",
         bgm: ""
     },
     {
