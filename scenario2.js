@@ -534,7 +534,8 @@ const SCENARIO2 = [
         bgm: ""
     },
     {
-        chapter: "若者の声を尻目に、老人はかまわず隣の小部屋へ入った。\nそこには古めかしい桐箪笥が並んでいる。老人は三番目の抽斗(ひきだし)をあけた。",
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "若者の声を尻目に、老人はかまわず隣の小部屋へ入った。\nそこには古めかしい桐箪笥が並んでいる。老人は三番目の抽斗(ひきだし)をあけた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203080.jpg",
         bgm: ""
