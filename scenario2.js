@@ -500,7 +500,7 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM02:50 - 松濤（海塚邸の門前と不法侵入）",
-        text: "「ごめん下さい……ごめん下さあーい！」\n屋敷の中から応答はない。\n「勝手に入らせていただきますよぉー」\nチンチコールの若者は言葉通り、勝手に入って行った。\n<bgValue>「もあい、[[傍若無人]]。\n[[不法侵入]]」\n<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203035.jpg>老人は、そう呟いてから、若者のあとへ続いた。",
+        text: "「ごめん下さい……ごめん下さあーい！」\n屋敷の中から応答はない。\n「勝手に入らせていただきますよぉー」\nチンチコールの若者は言葉通り、勝手に入って行った。\n<bgValue>「もあい、[[傍若無人]]。[[不法侵入]]」\n<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203035.jpg>老人は、そう呟いてから、若者のあとへ続いた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203030.jpg",
         bgm: ""
