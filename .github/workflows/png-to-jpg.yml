@@ -19,24 +19,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Install ImageMagick
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
 
-      - name: Convert changed PNGs to JPG
+      - name: Convert changed or missing PNGs to JPG
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
 
-          if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-            CHANGED_PNGS=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'assets/images/*.png')
+          TARGET_PNGS=""
+          if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            TARGET_PNGS=$(git diff --name-only --diff-filter=AM "$BEFORE_SHA" "$AFTER_SHA" -- 'assets/images/*.png' || true)
           else
-            CHANGED_PNGS=$(git ls-files 'assets/images/*.png')
+            TARGET_PNGS=$(git ls-files 'assets/images/*.png' || true)
           fi
 
-          if [ -z "$CHANGED_PNGS" ]; then
+          MISSING_JPGS=""
+          while IFS= read -r png_file; do
+            [ -z "$png_file" ] && continue
+            base_name=$(basename "${png_file%.png}")
+            if [ ! -f "assets/images/jpg/${base_name}.jpg" ]; then
+              MISSING_JPGS="${MISSING_JPGS}${png_file}"$'\n'
+            fi
+          done < <(git ls-files 'assets/images/*.png')
+
+          ALL_PNGS=$(printf "%s\n%s" "$TARGET_PNGS" "$MISSING_JPGS" | awk 'NF' | sort -u)
+
+          if [ -z "$ALL_PNGS" ]; then
             echo "No added or modified PNG files found."
             exit 0
           fi
@@ -51,7 +66,7 @@ jobs:
             jpg_path="assets/images/jpg/${base_name}.jpg"
             magick "$png_path" -background "#050505" -flatten -quality 85 -strip "$jpg_path"
             echo "Converted: $png_path -> $jpg_path"
-          done <<< "$CHANGED_PNGS"
+          done <<< "$ALL_PNGS"
 
       - name: Commit and push generated JPGs
         run: |
