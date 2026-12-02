@@ -575,7 +575,7 @@ const SCENARIO2 = [
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
         bgm: ""
     },
-s    {
+    {
         chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
         text: "「海塚さん、いい加減に、起きて下さい！」\nとうとう若者もシビレを切らしたようだ。\n「そういえばむかし、国会中継で、タヌキ寝入りしているあなたを見たことがある。いつもその手で国民をだましてきたんですか……起きて下さい、ワニ治郎さん！」\n若者は蒲団をひっぺがした。",
         bgType: "image",
