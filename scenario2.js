@@ -551,7 +551,7 @@ const SCENARIO2 = [
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
         text: "老人は抽斗の中から着物を出した。\n大島紬の極上物だ。服を脱いで褌(ふんどし)ひとつになると、老人はその極上物と着替えた。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203095.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203091.jpg",
         bgm: ""
     },
     {
@@ -565,12 +565,40 @@ const SCENARIO2 = [
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
         text: "よく調べている。\n聞きながら、老人は庭下駄をつっかけて庭へ降りる。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203097.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203092.jpg",
         bgm: ""
     },
     {
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
-        text: "「しかし、あなたはすべて逃げ切っています」\n老人は庭先の車椅子に座った。\n「状況は限りなくクロに近いのに、いつも黒子を使って巧みに逃げ切る。毎度トカゲのシッポ切り」\n老人は車椅子を動かして、さらに庭へ進み出る。\n「新聞は黒子代理の名人と書いた。クロコダイリの大トカゲ……ついたあだ名が、クロコダイルのワニ治郎」",
+        text: "「しかし、あなたはすべて逃げ切っています」",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "老人は庭先の車椅子に座った。",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203093.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "「状況は限りなくクロに近いのに、いつも黒子を使って巧みに逃げ切る。毎度トカゲのシッポ切り」",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "老人は車椅子を動かして、さらに庭へ進み出る。",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203094.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
+        text: "「新聞は黒子代理の名人と書いた。クロコダイリの大トカゲ……ついたあだ名が、クロコダイルのワニ治郎」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203090.jpg",
         bgm: ""
@@ -579,7 +607,7 @@ const SCENARIO2 = [
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
         text: "今日も空は青く、風はさわやかで、心地良い。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203098.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203094.jpg",
         bgm: ""
     },
     {
