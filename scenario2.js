@@ -607,7 +607,7 @@ const SCENARIO2 = [
         chapter: "PM03:00 - 海塚邸（廊下・離れと着替え）",
         text: "今日も空は青く、風はさわやかで、心地良い。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203094.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203095.jpg",
         bgm: ""
     },
     {
