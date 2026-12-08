@@ -640,6 +640,15 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
+        text: "",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/wani.mp4",
+        useMovieAudio: true,
+        bgm: "", // useMovieAudio: true のときは使われない（または空でOK）
+    },
+    {
+        chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
         text: "大ワニは、ベタンと太い尻尾を一振りすると、どたどたた……と、ものすごいスピードで奥へ消えた。\nあとには、寝乱れた蒲団だけが残った。\n「ふう……ワ、ワニ治郎は、ワニだったノカ……!?」\n若者は呆然と見送っている。",
         bgType: "movie",
         scroll: "none",
