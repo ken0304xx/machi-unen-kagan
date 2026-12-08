@@ -283,7 +283,7 @@
 
         <div id="stage">
             <div id="bg-container">
-                <video id="bg-video" autoplay muted playsinline></video>
+                <video id="bg-video" autoplay playsinline></video>
             </div>
             <div id="bg-overlay"></div>
             <audio id="bgm-player" loop></audio>
@@ -317,6 +317,7 @@
 
         let lastBgType = "";
         let lastBgValue = "";
+        let lastUseMovieAudio = false;
 
         // BGMタグおよびbgValueタグの重複発火防止用管理（キー: `${pageIndex}:${chunkIndex}`）
         const triggeredBgmChunkKeys = new Set();
@@ -502,6 +503,13 @@
             }
         }
 
+        function ensureMovieAudioPlaying() {
+            if (!isSoundOn) return;
+            if (bgVideo.style.display !== "none" && !bgVideo.muted && bgVideo.paused && !bgVideo.ended) {
+                bgVideo.play().catch(() => {});
+            }
+        }
+
         const activeSeBySrc = new Map();
 
         function playSe(seName) {
@@ -571,12 +579,14 @@
             if (!trimmedUrl) {
                 bgVideo.style.display = "none";
                 bgVideo.pause();
+                bgVideo.muted = true;
                 stopPanAnimation();
                 bgContainer.style.backgroundImage = "none";
                 bgContainer.style.background = "#0b0b0b";
 
                 lastBgType = "color";
                 lastBgValue = "";
+                lastUseMovieAudio = false;
                 return;
             }
 
@@ -585,11 +595,13 @@
 
             bgVideo.style.display = "none";
             bgVideo.pause();
+            bgVideo.muted = true;
             bgContainer.style.background = noScroll ? "#050505" : "";
             bgContainer.style.backgroundImage = `url('${trimmedUrl}')`;
 
             lastBgType = "image";
             lastBgValue = trimmedUrl;
+            lastUseMovieAudio = false;
 
             restartPanAnimation(scene);
         }
@@ -863,9 +875,14 @@
         function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false } = {}) {
             if (!scene) return;
             resetBgFadeOut();
-            const isSameBg = !forceApplyBg && (scene.bgType === lastBgType && scene.bgValue === lastBgValue);
-            const noScroll = isScrollDisabled(scene);
             const isMovie = isMovieBgType(scene.bgType);
+            const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
+            const isSameBg =
+                !forceApplyBg &&
+                scene.bgType === lastBgType &&
+                scene.bgValue === lastBgValue &&
+                useMovieAudio === lastUseMovieAudio;
+            const noScroll = isScrollDisabled(scene);
             applyNoScrollFitMode(scene);
 
             if (!isSameBg) {
@@ -873,6 +890,7 @@
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
                     bgVideo.loop = false;
+                    bgVideo.muted = !useMovieAudio;
                     if (bgVideo.getAttribute("src") !== scene.bgValue) {
                         bgVideo.src = scene.bgValue;
                         bgVideo.load();
@@ -884,12 +902,14 @@
                 } else if (scene.bgType === "image" && scene.bgValue) {
                     bgVideo.style.display = "none";
                     bgVideo.pause();
+                    bgVideo.muted = true;
                     bgContainer.style.background = noScroll ? "#050505" : "";
                     bgContainer.style.backgroundImage = `url('${scene.bgValue}')`;
                     restartPanAnimation(scene);
                 } else {
                     bgVideo.style.display = "none";
                     bgVideo.pause();
+                    bgVideo.muted = true;
                     stopPanAnimation();
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = scene.bgValue || "#0b0b0b";
@@ -897,8 +917,10 @@
 
                 lastBgType = scene.bgType;
                 lastBgValue = scene.bgValue;
+                lastUseMovieAudio = useMovieAudio;
             } else if (isMovie || scene.bgType === "image") {
                 if (isMovie && scene.bgValue) {
+                    bgVideo.muted = !useMovieAudio;
                     bgVideo.style.display = "block";
                     bgVideo.play().catch(() => {});
                 } else if (scene.bgType === "image" && scene.bgValue) {
@@ -912,7 +934,7 @@
                 }
             }
 
-            const targetBgm = scene.bgm || "";
+            const targetBgm = useMovieAudio ? "" : (scene.bgm || "");
             if (restoreSceneBgm) {
                 if (targetBgm !== currentBgmSrc) {
                     setBgmSource(targetBgm, { forceRestart: true });
@@ -999,6 +1021,7 @@
         function nextPage() {
             nudgeAddressBar();
             ensureBgmPlaying();
+            ensureMovieAudioPlaying();
 
             if (isTipsOpen()) {
                 closeTips();
@@ -1036,6 +1059,7 @@
         function prevPage() {
             nudgeAddressBar();
             ensureBgmPlaying();
+            ensureMovieAudioPlaying();
 
             clearBgFadeOutTimer();
             resetBgFadeOut();
@@ -1072,6 +1096,7 @@
 
         function openTips(word) {
             ensureBgmPlaying();
+            ensureMovieAudioPlaying();
             const dict = getDictValue("TIPS_DICT");
             const tip = dict ? dict[word] : null;
             const titleEl = document.getElementById("tips-title");
@@ -1097,7 +1122,10 @@
             updateNavButtons();
         }
 
-        document.addEventListener("pointerdown", ensureBgmPlaying, { once: true });
+        document.addEventListener("pointerdown", () => {
+            ensureBgmPlaying();
+            ensureMovieAudioPlaying();
+        }, { once: true });
 
         // 「進む」ボタン長押しによるSCENARIO単位の早送り制御
         const HOLD_DELAY_MS = 350;
@@ -1119,6 +1147,7 @@
         function advanceToNextScenario() {
             nudgeAddressBar();
             ensureBgmPlaying();
+            ensureMovieAudioPlaying();
 
             clearBgFadeOutTimer();
             resetBgFadeOut();
