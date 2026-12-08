@@ -636,6 +636,7 @@ const SCENARIO2 = [
         text: "「ぎゃあ!!」\n同時に若者は腰をヌカした。\n蒲団の中には、[[本モノの大ワニ]]が寝そべっていた。\n「ワッ……ワニ治郎さんッ……!?」\n若者の声は完全にウラ返っている。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203110.jpg",
+        scroll: "none",
         bgm: ""
     },
     {
