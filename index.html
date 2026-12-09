@@ -365,6 +365,7 @@
 
         const DEFAULT_BG_CROSSFADE_MS = 0;
         let bgCrossfadeTimer = null;
+        let bgCrossfadeRafId = null;
 
         function parseDurationToMs(rawDuration, fallbackMs = DEFAULT_BG_CROSSFADE_MS) {
             if (rawDuration === undefined || rawDuration === null) return fallbackMs;
@@ -446,6 +447,10 @@
                 clearTimeout(bgCrossfadeTimer);
                 bgCrossfadeTimer = null;
             }
+            if (bgCrossfadeRafId !== null) {
+                cancelAnimationFrame(bgCrossfadeRafId);
+                bgCrossfadeRafId = null;
+            }
         }
 
         function resetCrossfadeLayerImmediate() {
@@ -454,6 +459,15 @@
             bgCrossfadeLayer.style.opacity = "0";
             bgCrossfadeLayer.style.backgroundImage = "none";
             bgCrossfadeLayer.style.backgroundColor = "transparent";
+        }
+
+        function setBgContainerImageImmediate(imageUrl, scene = null) {
+            const noScroll = isScrollDisabled(scene);
+            bgContainer.style.transition = "none";
+            bgContainer.style.background = noScroll ? "#050505" : "";
+            bgContainer.style.backgroundImage = `url('${imageUrl}')`;
+            void bgContainer.offsetWidth;
+            bgContainer.style.transition = "";
         }
 
         function showFatalError(message) {
@@ -703,8 +717,7 @@
                 bgCrossfadeLayer.style.opacity = "0";
                 bgCrossfadeLayer.style.backgroundImage = "none";
                 bgCrossfadeLayer.style.backgroundColor = "transparent";
-                bgContainer.style.background = noScroll ? "#050505" : "";
-                bgContainer.style.backgroundImage = `url('${imageUrl}')`;
+                setBgContainerImageImmediate(imageUrl, scene);
                 lastBgType = "image";
                 lastBgValue = imageUrl;
                 lastUseMovieAudio = false;
@@ -732,11 +745,15 @@
 
             bgCrossfadeTimer = setTimeout(() => {
                 bgCrossfadeTimer = null;
-                bgContainer.style.background = noScroll ? "#050505" : "";
-                bgContainer.style.backgroundImage = `url('${imageUrl}')`;
-                bgCrossfadeLayer.style.transition = "none";
-                bgCrossfadeLayer.style.opacity = "0";
-                bgCrossfadeLayer.style.backgroundImage = "none";
+                setBgContainerImageImmediate(imageUrl, scene);
+                bgCrossfadeRafId = requestAnimationFrame(() => {
+                    bgCrossfadeRafId = requestAnimationFrame(() => {
+                        bgCrossfadeLayer.style.transition = "none";
+                        bgCrossfadeLayer.style.opacity = "0";
+                        bgCrossfadeLayer.style.backgroundImage = "none";
+                        bgCrossfadeRafId = null;
+                    });
+                });
             }, fadeMs);
         }
 
@@ -753,8 +770,11 @@
                 bgVideo.pause();
                 bgVideo.muted = true;
                 stopPanAnimation();
+                bgContainer.style.transition = "none";
                 bgContainer.style.backgroundImage = "none";
                 bgContainer.style.background = "#0b0b0b";
+                void bgContainer.offsetWidth;
+                bgContainer.style.transition = "";
 
                 lastBgType = "color";
                 lastBgValue = "";
@@ -1073,8 +1093,11 @@
                     bgVideo.pause();
                     bgVideo.muted = true;
                     stopPanAnimation();
+                    bgContainer.style.transition = "none";
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
+                    void bgContainer.offsetWidth;
+                    bgContainer.style.transition = "";
                 }
 
                 lastBgType = scene.bgType;
@@ -1090,8 +1113,7 @@
                         runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene);
                     } else {
                         resetCrossfadeLayerImmediate();
-                        bgContainer.style.background = noScroll ? "#050505" : "";
-                        bgContainer.style.backgroundImage = `url('${effectiveBgValue}')`;
+                        setBgContainerImageImmediate(effectiveBgValue, scene);
                     }
                 }
                 if (noScroll) {
