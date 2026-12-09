@@ -160,6 +160,17 @@
             z-index: 2;
         }
 
+        #rain-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            display: none;
+        }
+
         #app {
             position: relative;
             z-index: 3;
@@ -305,6 +316,7 @@
                 <video id="bg-video" autoplay playsinline></video>
             </div>
             <div id="bg-overlay"></div>
+            <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player" loop></audio>
 
             <div id="app">
@@ -342,9 +354,11 @@
         const triggeredBgmChunkKeys = new Set();
         const triggeredBgChunkKeys = new Set();
 
+        const stageEl = document.getElementById("stage");
         const bgContainer = document.getElementById("bg-container");
         const bgCrossfadeLayer = document.getElementById("bg-crossfade-layer");
         const bgVideo = document.getElementById("bg-video");
+        const rainCanvas = document.getElementById("rain-canvas");
         bgVideo.loop = false;
         bgVideo.addEventListener("ended", () => {
             if (!Number.isNaN(bgVideo.duration) && isFinite(bgVideo.duration) && bgVideo.duration > 0) {
@@ -362,6 +376,222 @@
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
         const tipsModalEl = document.getElementById("tips-modal");
+
+        // Canvas 雨エフェクトコントローラ
+        const rainController = (function createRainController(canvas, containerEl) {
+            const ctx = canvas.getContext("2d");
+            let drops = [];
+            let width = 0;
+            let height = 0;
+            let rafId = null;
+            let lastTime = 0;
+            let isActive = false;
+
+            const PRESETS = {
+                light: {
+                    count: 75,
+                    angleDeg: 8,
+                    minSpeed: 380,
+                    maxSpeed: 760,
+                    alphaScale: 0.75,
+                    colorRgb: "195, 220, 255"
+                },
+                normal: {
+                    count: 145,
+                    angleDeg: 12,
+                    minSpeed: 540,
+                    maxSpeed: 1080,
+                    alphaScale: 1.0,
+                    colorRgb: "195, 220, 255"
+                },
+                heavy: {
+                    count: 260,
+                    angleDeg: 16,
+                    minSpeed: 820,
+                    maxSpeed: 1550,
+                    alphaScale: 1.25,
+                    colorRgb: "205, 226, 255"
+                },
+                wind: {
+                    count: 200,
+                    angleDeg: 26,
+                    minSpeed: 720,
+                    maxSpeed: 1380,
+                    alphaScale: 1.15,
+                    colorRgb: "200, 224, 255"
+                }
+            };
+
+            let state = Object.assign({}, PRESETS.normal);
+
+            function normalizeRainParam(rawRain) {
+                if (!rawRain) return null;
+
+                if (typeof rawRain === "string") {
+                    const key = rawRain.trim().toLowerCase();
+                    if (!key || key === "none" || key === "off" || key === "false" || key === "0") {
+                        return null;
+                    }
+                    const preset = PRESETS[key] || PRESETS.normal;
+                    return Object.assign({}, preset);
+                }
+
+                if (typeof rawRain === "object") {
+                    if (rawRain.enabled === false) return null;
+                    const presetKey = typeof rawRain.preset === "string"
+                        ? rawRain.preset.trim().toLowerCase()
+                        : "normal";
+                    const base = Object.assign({}, PRESETS[presetKey] || PRESETS.normal);
+
+                    if (typeof rawRain.count === "number" && Number.isFinite(rawRain.count) && rawRain.count > 0) {
+                        base.count = Math.min(800, Math.max(1, Math.round(rawRain.count)));
+                    }
+
+                    const rawAngle = rawRain.angleDeg !== undefined ? rawRain.angleDeg : rawRain.angle;
+                    if (typeof rawAngle === "number" && Number.isFinite(rawAngle)) {
+                        base.angleDeg = Math.max(-75, Math.min(75, rawAngle));
+                    }
+
+                    if (typeof rawRain.speed === "number" && Number.isFinite(rawRain.speed) && rawRain.speed > 0) {
+                        base.minSpeed = rawRain.speed * 0.7;
+                        base.maxSpeed = rawRain.speed * 1.25;
+                    }
+                    if (typeof rawRain.minSpeed === "number" && Number.isFinite(rawRain.minSpeed) && rawRain.minSpeed > 0) {
+                        base.minSpeed = rawRain.minSpeed;
+                    }
+                    if (typeof rawRain.maxSpeed === "number" && Number.isFinite(rawRain.maxSpeed) && rawRain.maxSpeed > 0) {
+                        base.maxSpeed = rawRain.maxSpeed;
+                    }
+                    if (base.maxSpeed < base.minSpeed) {
+                        base.maxSpeed = base.minSpeed;
+                    }
+
+                    const rawScale = rawRain.alphaScale !== undefined ? rawRain.alphaScale : rawRain.opacity;
+                    if (typeof rawScale === "number" && Number.isFinite(rawScale) && rawScale > 0) {
+                        base.alphaScale = Math.max(0.1, Math.min(2.5, rawScale));
+                    }
+
+                    if (typeof rawRain.colorRgb === "string" && rawRain.colorRgb.trim()) {
+                        base.colorRgb = rawRain.colorRgb.trim();
+                    }
+
+                    return base;
+                }
+
+                return Object.assign({}, PRESETS.normal);
+            }
+
+            function createDrop(randomY = true) {
+                const depth = Math.random();
+                const speed = state.minSpeed + (state.maxSpeed - state.minSpeed) * (0.35 + depth * 0.65);
+                const length = 10 + depth * 22;
+                const lineWidth = 0.8 + depth * 1.15;
+                const baseAlpha = (0.14 + depth * 0.32) * state.alphaScale;
+                const alpha = Math.max(0.03, Math.min(0.85, baseAlpha));
+
+                return {
+                    x: Math.random() * (width + 240) - 120,
+                    y: randomY ? Math.random() * height : -length - Math.random() * 80,
+                    speed,
+                    length,
+                    lineWidth,
+                    alpha
+                };
+            }
+
+            function rebuildDrops() {
+                if (width <= 0 || height <= 0) return;
+                drops = Array.from({ length: state.count }, () => createDrop(true));
+            }
+
+            function resize() {
+                const rect = containerEl.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = Math.max(1, Math.round(rect.width));
+                height = Math.max(1, Math.round(rect.height));
+
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (isActive) {
+                    rebuildDrops();
+                }
+            }
+
+            function step(now) {
+                if (!isActive) {
+                    rafId = null;
+                    return;
+                }
+                if (!lastTime) lastTime = now;
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+
+                ctx.clearRect(0, 0, width, height);
+
+                const rad = (state.angleDeg * Math.PI) / 180;
+                const sinA = Math.sin(rad);
+                const cosA = Math.cos(rad);
+
+                ctx.lineCap = "round";
+
+                for (const drop of drops) {
+                    const moveDist = drop.speed * dt;
+                    drop.x += moveDist * sinA;
+                    drop.y += moveDist * cosA;
+
+                    const tailX = drop.x - drop.length * sinA;
+                    const tailY = drop.y - drop.length * cosA;
+
+                    ctx.strokeStyle = `rgba(${state.colorRgb}, ${drop.alpha.toFixed(3)})`;
+                    ctx.lineWidth = drop.lineWidth;
+                    ctx.beginPath();
+                    ctx.moveTo(tailX, tailY);
+                    ctx.lineTo(drop.x, drop.y);
+                    ctx.stroke();
+
+                    if (drop.y - drop.length > height || drop.x < -180 || drop.x > width + 180) {
+                        Object.assign(drop, createDrop(false));
+                    }
+                }
+
+                rafId = requestAnimationFrame(step);
+            }
+
+            function applyScene(scene) {
+                const nextConfig = normalizeRainParam(scene ? scene.rain : null);
+                if (!nextConfig) {
+                    stop();
+                    return;
+                }
+
+                state = nextConfig;
+                isActive = true;
+                canvas.style.display = "block";
+                resize();
+                rebuildDrops();
+                lastTime = 0;
+
+                if (rafId === null) {
+                    rafId = requestAnimationFrame(step);
+                }
+            }
+
+            function stop() {
+                isActive = false;
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                canvas.style.display = "none";
+                if (width > 0 && height > 0) {
+                    ctx.clearRect(0, 0, width, height);
+                }
+            }
+
+            return { applyScene, stop, resize };
+        })(rainCanvas, stageEl);
 
         const DEFAULT_BG_CROSSFADE_MS = 0;
         let bgCrossfadeTimer = null;
@@ -1052,7 +1282,11 @@
         }
 
         function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false } = {}) {
-            if (!scene) return;
+            if (!scene) {
+                rainController.stop();
+                return;
+            }
+            rainController.applyScene(scene);
             resetBgFadeOut();
             const isMovie = isMovieBgType(scene.bgType);
             const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
