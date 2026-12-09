@@ -363,7 +363,7 @@
         const nextBtn = document.getElementById("next-btn");
         const tipsModalEl = document.getElementById("tips-modal");
 
-        const DEFAULT_BG_CROSSFADE_MS = 600;
+        const DEFAULT_BG_CROSSFADE_MS = 0;
         let bgCrossfadeTimer = null;
 
         function parseDurationToMs(rawDuration, fallbackMs = DEFAULT_BG_CROSSFADE_MS) {
@@ -400,14 +400,14 @@
         function parseBgValue(rawBgValue) {
             const inner = String(rawBgValue || "").trim();
             if (!inner) {
-                return { url: "", durationMs: null };
+                return { url: "", durationMs: 0 };
             }
 
             const quotedMatch = inner.match(/^(['"])(.*?)\1(?:\s+(.+))?$/);
             if (quotedMatch) {
                 const url = (quotedMatch[2] || "").trim();
                 const rest = (quotedMatch[3] || "").trim();
-                const durationMs = rest ? parseDurationToMs(rest, null) : null;
+                const durationMs = rest ? parseDurationToMs(rest, 0) : 0;
                 return { url, durationMs };
             }
 
@@ -437,7 +437,7 @@
 
             return {
                 url: inner.replace(/^["']|["']$/g, ""),
-                durationMs: null
+                durationMs: 0
             };
         }
 
@@ -1038,7 +1038,7 @@
             const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
             const parsedBg = (!isMovie && scene.bgType === "image")
                 ? parseBgValue(scene.bgValue)
-                : { url: scene.bgValue || "", durationMs: null };
+                : { url: scene.bgValue || "", durationMs: 0 };
             const effectiveBgValue = (!isMovie && scene.bgType === "image")
                 ? parsedBg.url
                 : scene.bgValue;
@@ -1086,9 +1086,10 @@
                     bgVideo.style.display = "block";
                     bgVideo.play().catch(() => {});
                 } else if (scene.bgType === "image" && effectiveBgValue) {
-                    if (parsedBg.durationMs !== null) {
+                    if (parsedBg.durationMs > 0) {
                         runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene);
                     } else {
+                        resetCrossfadeLayerImmediate();
                         bgContainer.style.background = noScroll ? "#050505" : "";
                         bgContainer.style.backgroundImage = `url('${effectiveBgValue}')`;
                     }
