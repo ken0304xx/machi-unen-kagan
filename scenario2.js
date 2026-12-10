@@ -1107,7 +1107,7 @@ const SCENARIO2 = [
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "「――１万円はたしかにいただきました」\n若者はいった。\n「これでぼくは帰ります。ありがとうございました」\n「金曜日くん、待ってくれ」\n老人は若者の袖をつかんだ。「もう一万円払う。もういちどウチへ戻って、キミが来たところからやり直そう」\n「ワニさん……やっぱりお芝居だったんですね？」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203560.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203580.jpg",
         bgm: ""
     },
     {
@@ -1121,28 +1121,28 @@ const SCENARIO2 = [
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "「ワニ治郎さん」若者は少しきつい調子になった。\n「何でも金で片付くと思わないで下さい」\n老人は目をしばたたいた。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203570.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203580.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "「金曜日くん、たしかにきみのいう通りだ……ワシは恥ずかしい」\n肩を落として、老人は力なくいった。\n「けれど、ワニさん」若者はじっと老人を見た。「話は、この一万円だけでは終りません」\n「ん？……ホントか?!」老人は急に嬉しそうになった。\n「七曜会にお入りなさい」\n「シチヨウカイ……？」\n「ウチの組織です」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203580.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203590.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "「き、聞かせてくれ、金曜日くん」\n老人は雲遊びのときのように、目を輝かせた。\n「その組織はどんなことをする？ ん？ 老人ホームより面白いのか!?」\n「もちろんです」若者は胸を張った。「お友だちもできます。人のためになる、張り合いのあるビジネスです」\n「入ろう！」老人は即決した。「どうすればいい？ 入会金はいくらだ？ 金曜日くん、それには住民票とハンコがいるのか？」\n「一切不要です」若者はきっぱりといった。「[[土曜日]]という担当の者が来ます。あとの手続きは彼がやります」\n「うん。土曜日か。待ち遠しいな」\n「いろいろとありがとうございました。ワニ治郎さん、失礼します」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203590.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203600.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "「ワニさんでいい」\n老人は若者の手をシッカリと握った。\n「もしかしたら、ワシを人間扱いしてくれたのは、生れてこの方、きみがはじめてだったかも知れん」\n「ぼくも名残り惜しいです。お元気で」\n「[[一路平安]]」\n若者は去った。\n「もあい……」\n老人はしばらく若者の後姿を見送った。\n「篠田正志……たしか、篠田正和の妻、篠田まさえの長男坊だ。イイ若者に育った」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203600.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203610.jpg",
         bgm: ""
     },
     {
