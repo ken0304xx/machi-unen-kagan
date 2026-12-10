@@ -1086,7 +1086,7 @@ const SCENARIO2 = [
         chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
         text: "「もスもス。こんにつワ」[[ヘンな方言の警官]]が声をかけて来た。\n「お散歩でシか？ それとも、何かモメゴトでも？」\n「ハイ。ちょっと、このワニさんが」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203530.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203530.jpg 1.0s",
         bgm: ""
     },
     {
