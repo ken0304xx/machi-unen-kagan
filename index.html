@@ -252,7 +252,7 @@
             cursor: default;
         }
 
-        /* 暗転＋薄緑文字のTIPS表示（#stage内に配置し、#app/#text-screenと同じ幅・余白・上詰め） */
+        /* 暗転＋薄緑文字のTIPS表示（#stage内に収め、#app/#text-screenと同じ幅・余白・上詰め） */
         #tips-modal {
             display: none;
             position: absolute;
@@ -349,6 +349,7 @@
         let lastBgType = "";
         let lastBgValue = "";
         let lastUseMovieAudio = false;
+        let lastMovieLoop = false;
 
         // BGMタグおよびbgValueタグの重複発火防止用管理（キー: `${pageIndex}:${chunkIndex}`）
         const triggeredBgmChunkKeys = new Set();
@@ -361,6 +362,7 @@
         const rainCanvas = document.getElementById("rain-canvas");
         bgVideo.loop = false;
         bgVideo.addEventListener("ended", () => {
+            if (bgVideo.loop) return;
             if (!Number.isNaN(bgVideo.duration) && isFinite(bgVideo.duration) && bgVideo.duration > 0) {
                 bgVideo.currentTime = Math.max(0, bgVideo.duration - 0.001);
             }
@@ -862,7 +864,7 @@
 
         function ensureMovieAudioPlaying() {
             if (!isSoundOn) return;
-            if (bgVideo.style.display !== "none" && !bgVideo.muted && bgVideo.paused && !bgVideo.ended) {
+            if (bgVideo.style.display !== "none" && !bgVideo.muted && bgVideo.paused && (!bgVideo.ended || bgVideo.loop)) {
                 bgVideo.play().catch(() => {});
             }
         }
@@ -1276,6 +1278,11 @@
             return bgType === "movie" || bgType === "video";
         }
 
+        function isMovieLoopEnabled(scene) {
+            if (!scene) return false;
+            return scene.loop === true || scene.bgLoop === true;
+        }
+
         function resetBgFadeOut() {
             bgContainer.classList.remove("bg-fade-out");
             bgContainer.style.opacity = "1";
@@ -1290,6 +1297,7 @@
             resetBgFadeOut();
             const isMovie = isMovieBgType(scene.bgType);
             const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
+            const shouldMovieLoop = Boolean(isMovie && isMovieLoopEnabled(scene));
             const parsedBg = (!isMovie && scene.bgType === "image")
                 ? parseBgValue(scene.bgValue)
                 : { url: scene.bgValue || "", durationMs: 0 };
@@ -1301,7 +1309,8 @@
                 !forceApplyBg &&
                 scene.bgType === lastBgType &&
                 effectiveBgValue === lastBgValue &&
-                useMovieAudio === lastUseMovieAudio;
+                useMovieAudio === lastUseMovieAudio &&
+                shouldMovieLoop === lastMovieLoop;
             const noScroll = isScrollDisabled(scene);
             applyNoScrollFitMode(scene);
 
@@ -1310,7 +1319,7 @@
                 if (isMovie && effectiveBgValue) {
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
-                    bgVideo.loop = false;
+                    bgVideo.loop = shouldMovieLoop;
                     bgVideo.muted = !useMovieAudio;
                     if (bgVideo.getAttribute("src") !== effectiveBgValue) {
                         bgVideo.src = effectiveBgValue;
@@ -1321,8 +1330,10 @@
                     bgVideo.play().catch(() => {});
                     restartPanAnimation(scene);
                 } else if (scene.bgType === "image" && effectiveBgValue) {
+                    bgVideo.loop = false;
                     runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene);
                 } else {
+                    bgVideo.loop = false;
                     bgVideo.style.display = "none";
                     bgVideo.pause();
                     bgVideo.muted = true;
@@ -1337,8 +1348,10 @@
                 lastBgType = scene.bgType;
                 lastBgValue = effectiveBgValue;
                 lastUseMovieAudio = useMovieAudio;
+                lastMovieLoop = shouldMovieLoop;
             } else if (isMovie || scene.bgType === "image") {
                 if (isMovie && effectiveBgValue) {
+                    bgVideo.loop = shouldMovieLoop;
                     bgVideo.muted = !useMovieAudio;
                     bgVideo.style.display = "block";
                     bgVideo.play().catch(() => {});
