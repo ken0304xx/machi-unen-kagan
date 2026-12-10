@@ -1149,7 +1149,7 @@ const SCENARIO2 = [
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
         text: "――老人は、若者の幼いころをよく知っていた。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203600.jpg",
+        bgValue: "",
         bgm: ""
     },
     {
