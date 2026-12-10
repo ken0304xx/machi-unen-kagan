@@ -959,6 +959,7 @@ const SCENARIO2 = [
         text: "",
         bgType: "movie",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/cat.mp4",
+        useMovieAudio: true,
         scroll: "none",
         bgm: ""
     },
