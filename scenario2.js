@@ -1063,7 +1063,7 @@ const SCENARIO2 = [
         chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
         text: "向こうから、[[自転車に乗った男]]がやって来る。\n「おお、ユキハル……ユキハルではないか!?」\n自転車の男は、無表情に見ただけで行ってしまった。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203490.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203500.jpg",
         bgm: ""
     },
     {
@@ -1076,13 +1076,6 @@ const SCENARIO2 = [
     {
         chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
         text: "「――ありゃりゃ？」\n向うから、今度はぶらぶらと警官が来る。\n「ワニさん、お巡りさんが来ます。早く10万円下さい」\n「なに、[[倒行逆施]]。100万円ではないのか？」\n「急いでいるんです。早くしないと9万円にしますよ」\n警官はゆっくりとやって来る。\n「[[光陰流水]]。ヒロくん、雲でガメラも作れるぞ」\n「8万円……7万円……6万円です」\n警官はどんどん近づいて来る。\n「5万……4万……3万にします」\n「ま、待ってくれ、ヒロくん。ウサギさんと、カメさんを作ろう」\n「ぼくはヒロくんじゃありません。2万円……1万円です。すぐ払わないと、大声でお巡りさんにボクがユスってるって、叫びますよ！」",
-        bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203520.jpg",
-        bgm: ""
-    },
-    {
-        chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
-        text: "",
         bgType: "movie",
         bgLoop: true,
         scroll: "none",
