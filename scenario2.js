@@ -1093,14 +1093,14 @@ const SCENARIO2 = [
         chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
         text: "「わ、わかった。払う……！」\n老人は目にも止まらぬ早業で正志の手に一万円札を握らせた。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/2034540.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203540.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:00 - 松濤周辺（散歩・自転車の男・方言警官）",
         text: "「ワニさん……」\n「あん？ ワニが、どうかしたとかのね、ばってん？」\nヘンな方言の警官はいぶかしげに正志を見た。\n「ええ。よく調べた方がいいですよ。この辺には野良ワニがいます」\n「の、野良ワニ……?!」\nびっくり目のお巡りさんを残して、老人と若者は歩きだした。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/2034550.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203550.jpg",
         bgm: ""
     },
     {
@@ -1140,7 +1140,14 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
-        text: "「ワニさんでいい」\n老人は若者の手をシッカリと握った。\n「もしかしたら、ワシを人間扱いしてくれたのは、生れてこの方、きみがはじめてだったかも知れん」\n「ぼくも名残り惜しいです。お元気で」\n「[[一路平安]]」\n若者は去った。\n「もあい……」\n老人はしばらく若者の後姿を見送った。\n「篠田正志……たしか、篠田正和の妻、篠田まさえの長男坊だ。イイ若者に育った」\n――老人は、若者の幼いころをよく知っていた。",
+        text: "「ワニさんでいい」\n老人は若者の手をシッカリと握った。\n「もしかしたら、ワシを人間扱いしてくれたのは、生れてこの方、きみがはじめてだったかも知れん」\n「ぼくも名残り惜しいです。お元気で」\n「[[一路平安]]」\n若者は去った。\n「もあい……」\n老人はしばらく若者の後姿を見送った。\n「篠田正志……たしか、篠田正和の妻、篠田まさえの長男坊だ。イイ若者に育った」",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203600.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
+        text: "――老人は、若者の幼いころをよく知っていた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203600.jpg",
         bgm: ""
