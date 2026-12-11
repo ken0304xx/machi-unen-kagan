@@ -379,6 +379,117 @@
         const nextBtn = document.getElementById("next-btn");
         const tipsModalEl = document.getElementById("tips-modal");
 
+        // メディア先読み管理（画像・動画の重複通信を防止）
+        const PREFETCH_AHEAD_PAGES = 4;
+        const PREFETCH_AHEAD_SCENES = 3;
+        const prefetchedImageUrls = new Set();
+        const prefetchedVideoUrls = new Set();
+        const preloadedImageElements = [];
+
+        function prefetchImage(url) {
+            const trimmed = String(url || "").trim();
+            if (!trimmed || prefetchedImageUrls.has(trimmed)) return;
+            prefetchedImageUrls.add(trimmed);
+
+            const img = new Image();
+            img.decoding = "async";
+            img.src = trimmed;
+            preloadedImageElements.push(img);
+            if (preloadedImageElements.length > 60) {
+                preloadedImageElements.shift();
+            }
+        }
+
+        function prefetchVideo(url) {
+            const trimmed = String(url || "").trim();
+            if (!trimmed || prefetchedVideoUrls.has(trimmed)) return;
+            prefetchedVideoUrls.add(trimmed);
+
+            try {
+                const link = document.createElement("link");
+                link.rel = "prefetch";
+                link.as = "video";
+                link.href = trimmed;
+                document.head.appendChild(link);
+            } catch (_) {}
+
+            try {
+                const probeVideo = document.createElement("video");
+                probeVideo.preload = "metadata";
+                probeVideo.muted = true;
+                probeVideo.src = trimmed;
+                probeVideo.load();
+            } catch (_) {}
+        }
+
+        function collectSceneMediaUrls(scene) {
+            const images = [];
+            const videos = [];
+            if (!scene) return { images, videos };
+
+            const isMovie = isMovieBgType(scene.bgType);
+            if (isMovie && scene.bgValue) {
+                videos.push(String(scene.bgValue).trim());
+            } else if (scene.bgType === "image" && scene.bgValue) {
+                const parsed = parseBgValue(scene.bgValue);
+                if (parsed.url) images.push(parsed.url);
+            }
+
+            if (scene.text) {
+                const tagEntries = extractBgValues(scene.text);
+                tagEntries.forEach((entry) => {
+                    if (!entry || !entry.url) return;
+                    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(entry.url)) {
+                        videos.push(entry.url);
+                    } else {
+                        images.push(entry.url);
+                    }
+                });
+            }
+
+            return { images, videos };
+        }
+
+        function prefetchUpcomingMedia(fromPageIndex) {
+            const scenarioList = getGlobalScenario();
+            if (!Array.isArray(scenarioList) || displayPages.length === 0) return;
+
+            const startIdx = Math.max(0, fromPageIndex);
+            const endPageIdx = Math.min(displayPages.length - 1, startIdx + PREFETCH_AHEAD_PAGES);
+            const seenScenes = new Set();
+
+            for (let p = startIdx; p <= endPageIdx; p++) {
+                const page = displayPages[p];
+                if (!page) continue;
+
+                const scene = scenarioList[page.sceneIndex];
+                if (scene && !seenScenes.has(page.sceneIndex)) {
+                    seenScenes.add(page.sceneIndex);
+                    const { images, videos } = collectSceneMediaUrls(scene);
+                    images.forEach(prefetchImage);
+                    videos.forEach(prefetchVideo);
+                }
+
+                (page.chunks || []).forEach((chunk) => {
+                    extractBgValues(chunk).forEach((entry) => {
+                        if (entry && entry.url) {
+                            prefetchImage(entry.url);
+                        }
+                    });
+                });
+            }
+
+            const baseSceneIndex = displayPages[startIdx] ? displayPages[startIdx].sceneIndex : 0;
+            const endSceneIdx = Math.min(scenarioList.length - 1, baseSceneIndex + PREFETCH_AHEAD_SCENES);
+            for (let s = baseSceneIndex; s <= endSceneIdx; s++) {
+                if (seenScenes.has(s)) continue;
+                seenScenes.add(s);
+                const { images, videos } = collectSceneMediaUrls(scenarioList[s]);
+                images.forEach(prefetchImage);
+                videos.forEach(prefetchVideo);
+            }
+        }
+
         // Canvas 雨エフェクトコントローラ
         const rainController = (function createRainController(canvas, containerEl) {
             const ctx = canvas.getContext("2d");
@@ -1412,6 +1523,7 @@
                 });
             }
 
+            prefetchUpcomingMedia(currentDisplayPageIndex);
             updateNavButtons();
         }
 
