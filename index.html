@@ -806,11 +806,8 @@
 
         function setBgContainerImageImmediate(imageUrl, scene = null) {
             const noScroll = isScrollDisabled(scene);
-            bgContainer.style.transition = "none";
             bgContainer.style.background = noScroll ? "#050505" : "";
             bgContainer.style.backgroundImage = `url('${imageUrl}')`;
-            void bgContainer.offsetWidth;
-            bgContainer.style.transition = "";
         }
 
         function showFatalError(message) {
@@ -1059,7 +1056,6 @@
             lastUseMovieAudio = false;
 
             if (fadeMs <= 0) {
-                applyNoScrollFitMode(scene);
                 bgCrossfadeLayer.style.transition = "none";
                 bgCrossfadeLayer.style.opacity = "0";
                 bgCrossfadeLayer.style.backgroundImage = "none";
@@ -1067,6 +1063,8 @@
                 setBgContainerImageImmediate(imageUrl, scene);
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
+                } else {
+                    applyNoScrollFitMode(scene);
                 }
                 return;
             }
@@ -1083,15 +1081,16 @@
 
             bgCrossfadeTimer = setTimeout(() => {
                 bgCrossfadeTimer = null;
-                applyNoScrollFitMode(scene);
                 setBgContainerImageImmediate(imageUrl, scene);
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
+                } else {
+                    applyNoScrollFitMode(scene);
                 }
                 bgCrossfadeRafId = requestAnimationFrame(() => {
+                    bgCrossfadeLayer.style.transition = `opacity ${Math.min(120, Math.round(fadeMs * 0.5))}ms ease`;
+                    bgCrossfadeLayer.style.opacity = "0";
                     bgCrossfadeRafId = requestAnimationFrame(() => {
-                        bgCrossfadeLayer.style.transition = "none";
-                        bgCrossfadeLayer.style.opacity = "0";
                         bgCrossfadeLayer.style.backgroundImage = "none";
                         bgCrossfadeRafId = null;
                     });
