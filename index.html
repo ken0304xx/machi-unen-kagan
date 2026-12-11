@@ -706,7 +706,7 @@
             return { applyScene, stop, resize };
         })(rainCanvas, stageEl);
 
-        const DEFAULT_BG_CROSSFADE_MS = 0;
+        const DEFAULT_BG_CROSSFADE_MS = 250;
         let bgCrossfadeTimer = null;
         let bgCrossfadeRafId = null;
 
@@ -744,14 +744,14 @@
         function parseBgValue(rawBgValue) {
             const inner = String(rawBgValue || "").trim();
             if (!inner) {
-                return { url: "", durationMs: 0 };
+                return { url: "", durationMs: DEFAULT_BG_CROSSFADE_MS };
             }
 
             const quotedMatch = inner.match(/^(['"])(.*?)\1(?:\s+(.+))?$/);
             if (quotedMatch) {
                 const url = (quotedMatch[2] || "").trim();
                 const rest = (quotedMatch[3] || "").trim();
-                const durationMs = rest ? parseDurationToMs(rest, 0) : 0;
+                const durationMs = rest ? parseDurationToMs(rest, DEFAULT_BG_CROSSFADE_MS) : DEFAULT_BG_CROSSFADE_MS;
                 return { url, durationMs };
             }
 
@@ -781,7 +781,7 @@
 
             return {
                 url: inner.replace(/^["']|["']$/g, ""),
-                durationMs: 0
+                durationMs: DEFAULT_BG_CROSSFADE_MS
             };
         }
 
@@ -1411,7 +1411,7 @@
             const shouldMovieLoop = Boolean(isMovie && isMovieLoopEnabled(scene));
             const parsedBg = (!isMovie && scene.bgType === "image")
                 ? parseBgValue(scene.bgValue)
-                : { url: scene.bgValue || "", durationMs: 0 };
+                : { url: scene.bgValue || "", durationMs: DEFAULT_BG_CROSSFADE_MS };
             const effectiveBgValue = (!isMovie && scene.bgType === "image")
                 ? parsedBg.url
                 : scene.bgValue;
