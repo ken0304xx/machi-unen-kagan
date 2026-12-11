@@ -1081,12 +1081,17 @@
 
             bgCrossfadeTimer = setTimeout(() => {
                 bgCrossfadeTimer = null;
+                // クロスフェードレイヤーが前面を覆っている間に、背面コンテナの画像・位置・アニメーションを確定させる
+                bgContainer.style.transition = "none";
                 setBgContainerImageImmediate(imageUrl, scene);
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
                 } else {
                     applyNoScrollFitMode(scene);
                 }
+                void bgContainer.offsetWidth;
+                bgContainer.style.transition = "opacity 0.6s ease";
+
                 bgCrossfadeRafId = requestAnimationFrame(() => {
                     bgCrossfadeLayer.style.transition = `opacity ${Math.min(120, Math.round(fadeMs * 0.5))}ms ease`;
                     bgCrossfadeLayer.style.opacity = "0";
@@ -1115,7 +1120,7 @@
                 bgContainer.style.backgroundImage = "none";
                 bgContainer.style.background = "#0b0b0b";
                 void bgContainer.offsetWidth;
-                bgContainer.style.transition = "";
+                bgContainer.style.transition = "opacity 0.6s ease";
 
                 lastBgType = "color";
                 lastBgValue = "";
@@ -1362,9 +1367,10 @@
                 return;
             }
             bgContainer.classList.remove("no-scroll-fit");
-            bgContainer.style.transform = "";
             bgContainer.classList.remove("panning");
+            bgContainer.style.transform = "translateX(0px)";
             void bgContainer.offsetWidth;
+            bgContainer.style.transform = "";
             bgContainer.classList.add("panning");
         }
 
@@ -1452,7 +1458,7 @@
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
                     void bgContainer.offsetWidth;
-                    bgContainer.style.transition = "";
+                    bgContainer.style.transition = "opacity 0.6s ease";
                 }
 
                 lastBgType = scene.bgType;
