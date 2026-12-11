@@ -4,7 +4,9 @@ const SE_DICT = {
     "爆発音": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/explosion.mp3",
     "女性の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/female_crying.mp3",
     "鳥の羽ばたく音": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/bird_wings.mp3",
-    "カラスの鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/crow.mp3"
+    "カラスの鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/crow.mp3",
+    "起きる": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/wakeup.mp3",
+    "タバコ": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/cigar.mp3"
 };
 
 const BGM_DICT = {
