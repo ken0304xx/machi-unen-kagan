@@ -128,13 +128,14 @@
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: 2;
             opacity: 0;
             background-size: cover;
             background-position: center;
             pointer-events: none;
             will-change: opacity;
         }
-        #bg-container.no-scroll-fit #bg-crossfade-layer {
+        #bg-crossfade-layer.no-scroll-fit {
             background-size: 100% 100% !important;
             background-repeat: no-repeat;
             background-position: center;
@@ -312,9 +313,9 @@
 
         <div id="stage">
             <div id="bg-container">
-                <div id="bg-crossfade-layer"></div>
                 <video id="bg-video" autoplay playsinline></video>
             </div>
+            <div id="bg-crossfade-layer"></div>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player" loop></audio>
@@ -798,6 +799,7 @@
 
         function resetCrossfadeLayerImmediate() {
             clearBgCrossfadeTimer();
+            bgCrossfadeLayer.classList.remove("no-scroll-fit");
             bgCrossfadeLayer.style.transition = "none";
             bgCrossfadeLayer.style.opacity = "0";
             bgCrossfadeLayer.style.backgroundImage = "none";
@@ -1056,10 +1058,7 @@
             lastUseMovieAudio = false;
 
             if (fadeMs <= 0) {
-                bgCrossfadeLayer.style.transition = "none";
-                bgCrossfadeLayer.style.opacity = "0";
-                bgCrossfadeLayer.style.backgroundImage = "none";
-                bgCrossfadeLayer.style.backgroundColor = "transparent";
+                resetCrossfadeLayerImmediate();
                 setBgContainerImageImmediate(imageUrl, scene);
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
@@ -1069,6 +1068,8 @@
                 return;
             }
 
+            // ステージ直下のオーバーレイレイヤーに新画像を用意し、フェードインさせる
+            bgCrossfadeLayer.classList.toggle("no-scroll-fit", noScroll);
             bgCrossfadeLayer.style.transition = "none";
             bgCrossfadeLayer.style.opacity = "0";
             bgCrossfadeLayer.style.backgroundColor = "transparent";
@@ -1081,22 +1082,20 @@
 
             bgCrossfadeTimer = setTimeout(() => {
                 bgCrossfadeTimer = null;
-                // クロスフェードレイヤーが前面を覆っている間に、背面コンテナの画像・位置・アニメーションを確定させる
-                bgContainer.style.transition = "none";
+                // オーバーレイが全面を覆っている間に背面コンテナの画像を差し替え、0px位置からスクロールを開始
                 setBgContainerImageImmediate(imageUrl, scene);
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
                 } else {
                     applyNoScrollFitMode(scene);
                 }
-                void bgContainer.offsetWidth;
-                bgContainer.style.transition = "opacity 0.6s ease";
 
                 bgCrossfadeRafId = requestAnimationFrame(() => {
-                    bgCrossfadeLayer.style.transition = `opacity ${Math.min(120, Math.round(fadeMs * 0.5))}ms ease`;
+                    bgCrossfadeLayer.style.transition = `opacity ${Math.min(180, Math.round(fadeMs * 0.7))}ms ease`;
                     bgCrossfadeLayer.style.opacity = "0";
                     bgCrossfadeRafId = requestAnimationFrame(() => {
                         bgCrossfadeLayer.style.backgroundImage = "none";
+                        bgCrossfadeLayer.classList.remove("no-scroll-fit");
                         bgCrossfadeRafId = null;
                     });
                 });
