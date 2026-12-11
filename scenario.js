@@ -15,9 +15,9 @@ const BGM_DICT = {
     "陽だまり": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/hidamari.mp3",
     "もあい": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/moai.mp3",
     "一途な想い": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/ichizu.mp3",
-    "鳥の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/birds_chirping.mp3",
-    "無言の圧力": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/mugon.mp3",
-    "夜の公園": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/night_park.mp3"
+    "鳥の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/birds_chirping.mp3",
+    "無言の圧力": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/mugon.mp3",
+    "夜の公園": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
 };
 
 const TIPS_DICT = {
