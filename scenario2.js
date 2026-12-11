@@ -1163,35 +1163,35 @@ const SCENARIO2 = [
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
         text: "PM05:30 海塚邸\n\nひと風呂浴びた老人は、いつもの小ざっぱりとした服に着替えて、いつもの“伍長”に戻った。\n「もあい……」ひどく人恋しい気持ちだった。\n老人は懐から携帯電話を取り出してプッシュした。\n「もしもし、フミヤスか？」\nさっきの“警視総監”の声が出た。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204010.png",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204010.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
         text: "『ハイ、こちら汚職犯専門の刑務所でございますが、新しいお客さまでいらっしゃいますか？』\n電話はガチャリと切られた。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203216.png",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203216.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
         text: "「なんて息子だ」老人はかけ直した。\n「おい、何だ。フミヤス、どういうことだ、今のは？」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204030.png",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204030.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
         text: "『ボクは忙しいんです。お父さんと遊んでいるヒマなんかないんです。発信音が鳴ったら切って下さい。ピー』",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203217.png",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203217.jpg",
         bgm: ""
     },
     {
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
         text: "留守番電話にしてあった。\n老人は仕方なく電話を切った。\n「よし、それなら」\n老人は話相手をさがして、別の番号へかけた。\n相手は出なかった。\n「ユキハルは……また自転車でうろつき回っているのだろうか」\n老人は次々と電話をかけた。\n結局誰も出なかった。\n<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204040.png>老人は金塊マットへごろりと大の字になった。80億円のマットは固かった。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204030.png",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/204030.jpg",
         bgm: ""
     },
     {
