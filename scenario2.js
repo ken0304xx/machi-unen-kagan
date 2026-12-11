@@ -396,8 +396,9 @@ const SCENARIO2 = [
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
         text: "どこかでネコが鳴いた。\n黒ネコだった。\n黒ネコはトイレの屋根から飛び降りると、どこかへ消えた。ここのトイレは臭気がきつい。",
-        bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200020.jpg",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/cat.mp4",
         bgm: ""
     },
     {
