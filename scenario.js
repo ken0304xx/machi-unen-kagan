@@ -8,7 +8,8 @@ const SE_DICT = {
     "起きる": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/wakeup.mp3",
     "タバコ": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/cigar.mp3",
     "寝返り": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/roll_over.mp3",
-    "足でタバコを消す": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/out_cigar.mp3"
+    "足でタバコを消す": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/out_cigar.mp3",
+    "猫の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/cat.mp3",
 };
 
 const BGM_DICT = {
@@ -189,7 +190,7 @@ const SCENARIO = [
     }, 
     {
         chapter: "1日目 - 取引",
-        text: "「あら。もうお帰りに……？」\n貴婦人はちょっとあわてた様子で、\n「申し訳ございません。なんですか、わたくしが追い立ててしまったようで」\n「[[雲烟過眼]]。お気遣いなく」\n老人はピンと背筋を伸ばした。\n落胆していても、大正男のダンディズムが匂う。\n「読書は、人を出会わせても、別れさせることはありません」\n<se 足跡>一礼して、老人は貴婦人に背を向けた。",
+        text: "「あら。もうお帰りに……？」\n貴婦人はちょっとあわてた様子で、\n「申し訳ございません。なんですか、わたくしが追い立ててしまったようで」\n「[[雲烟過眼]]。お気遣いなく」\n老人はピンと背筋を伸ばした。\n落胆していても、大正男のダンディズムが匂う。\n「読書は、人を出会わせても、別れさせることはありません」\n<SE 足跡>一礼して、老人は貴婦人に背を向けた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/100031.jpg",
         bgm: ""

@@ -387,11 +387,10 @@ const SCENARIO2 = [
     },
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
-        text: "どこかでネコが鳴いた。\n黒ネコだった。\n黒ネコはトイレの屋根から飛び降りると、どこかへ消えた。ここのトイレは臭気がきつい。",
+        text: "<SE 猫の鳴き声>どこかでネコが鳴いた。\n黒ネコだった。\n黒ネコはトイレの屋根から飛び降りると、どこかへ消えた。ここのトイレは臭気がきつい。",
         bgType: "movie",
         scroll: "none",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/cat.mp4",
-        useMovieAudio: true,
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
     },
     {
@@ -403,14 +402,14 @@ const SCENARIO2 = [
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
-        text: "<se 起きる>「ああ……？」\n若い男は目をあけた。その目には異様な光がある。\n「もあい……わしの……うちだ」\n「あん……？」\n男はぼんやりと老人を見た。\n妙に野生味のある、カミソリのような男だった。\n「もあい……ここは、わしの」\n「わかったよ、じいさん」\n男は軽く手を上げて、「わるかったよ、じいさん」\nむくりと身を起こすと、隅の方へ膝を立てて座った。\n「もあい……」\n老人はあくびを一つすると、背を向けて横になり目を閉じた。\n余計なことは訊かず、干渉はしない。それがホームレスのルールだった。",
+        text: "<SE 起きる>「ああ……？」\n若い男は目をあけた。その目には異様な光がある。\n「もあい……わしの……うちだ」\n「あん……？」\n男はぼんやりと老人を見た。\n妙に野生味のある、カミソリのような男だった。\n「もあい……ここは、わしの」\n「わかったよ、じいさん」\n男は軽く手を上げて、「わるかったよ、じいさん」\nむくりと身を起こすと、隅の方へ膝を立てて座った。\n「もあい……」\n老人はあくびを一つすると、背を向けて横になり目を閉じた。\n余計なことは訊かず、干渉はしない。それがホームレスのルールだった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200040.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
-        text: "<se タバコ>若い男は煙草を取り出して火をつけた。\n「——じいさん、吸うか？」\n老人は眠りこんだふりをした。\n「じいさん……」\n深く煙を吸い込んでから、男は思いもよらぬことをいった。\n「俺……ここに住んで、いいかな」\nほとんど聞きとれぬほどの声だった。",
+        text: "<SE タバコ>若い男は煙草を取り出して火をつけた。\n「——じいさん、吸うか？」\n老人は眠りこんだふりをした。\n「じいさん……」\n深く煙を吸い込んでから、男は思いもよらぬことをいった。\n「俺……ここに住んで、いいかな」\nほとんど聞きとれぬほどの声だった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200050.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
@@ -424,7 +423,7 @@ const SCENARIO2 = [
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
-        text: "<se 起きる>男は黙って立ち上がると、<se 足でタバコを消す>煙草を靴でもみ消した。\n「また来るよ、じいさん……」",
+        text: "<SE 起きる>男は黙って立ち上がると、<SE 足でタバコを消す>煙草を靴でもみ消した。\n「また来るよ、じいさん……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200070.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
