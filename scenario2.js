@@ -384,7 +384,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200010.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
