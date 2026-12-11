@@ -1205,7 +1205,14 @@ const SCENARIO2 = [
         chapter: "PM06:20 - 本店通り（ダイエット中の女の子と帰路）",
         text: "「[[雲泥万天]]……」\n老人はまたも公園の貴婦人を想った。そして、その思いは、老人を幸せにした。\n「[[天地長久]]……今日は早く帰って、うどん食って寝ちまおう」\n老人は足を早めて、いつものねぐらへと急いだ。",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/100220.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/100210.jpg",
+        bgm: ""
+    },
+    {
+        chapter: "PM06:20 - 本店通り（ダイエット中の女の子と帰路）",
+        text: "",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/205020.jpg",
         scroll: "none",
         bgm: ""
     }
