@@ -103,7 +103,7 @@
             opacity: 1;
             background-size: cover;
             background-position: center;
-            transition: background 0.6s ease, opacity 0.6s ease;
+            transition: opacity 0.6s ease;
             will-change: transform, opacity;
         }
         #bg-container.bg-fade-out {
@@ -1045,7 +1045,6 @@
             resetBgFadeOut();
             clearBgCrossfadeTimer();
             const noScroll = isScrollDisabled(scene);
-            applyNoScrollFitMode(scene);
 
             bgVideo.style.display = "none";
             bgVideo.pause();
@@ -1055,15 +1054,17 @@
                 ? durationMs
                 : DEFAULT_BG_CROSSFADE_MS;
 
+            lastBgType = "image";
+            lastBgValue = imageUrl;
+            lastUseMovieAudio = false;
+
             if (fadeMs <= 0) {
+                applyNoScrollFitMode(scene);
                 bgCrossfadeLayer.style.transition = "none";
                 bgCrossfadeLayer.style.opacity = "0";
                 bgCrossfadeLayer.style.backgroundImage = "none";
                 bgCrossfadeLayer.style.backgroundColor = "transparent";
                 setBgContainerImageImmediate(imageUrl, scene);
-                lastBgType = "image";
-                lastBgValue = imageUrl;
-                lastUseMovieAudio = false;
                 if (!noScroll && resetScroll) {
                     restartPanAnimation(scene);
                 }
@@ -1080,17 +1081,13 @@
             bgCrossfadeLayer.style.transition = `opacity ${fadeMs}ms ease`;
             bgCrossfadeLayer.style.opacity = "1";
 
-            lastBgType = "image";
-            lastBgValue = imageUrl;
-            lastUseMovieAudio = false;
-
-            if (!noScroll && resetScroll) {
-                restartPanAnimation(scene);
-            }
-
             bgCrossfadeTimer = setTimeout(() => {
                 bgCrossfadeTimer = null;
+                applyNoScrollFitMode(scene);
                 setBgContainerImageImmediate(imageUrl, scene);
+                if (!noScroll && resetScroll) {
+                    restartPanAnimation(scene);
+                }
                 bgCrossfadeRafId = requestAnimationFrame(() => {
                     bgCrossfadeRafId = requestAnimationFrame(() => {
                         bgCrossfadeLayer.style.transition = "none";
@@ -1425,11 +1422,11 @@
                 useMovieAudio === lastUseMovieAudio &&
                 shouldMovieLoop === lastMovieLoop;
             const noScroll = isScrollDisabled(scene);
-            applyNoScrollFitMode(scene);
 
             if (!isSameBg) {
                 resetCrossfadeLayerImmediate();
                 if (isMovie && effectiveBgValue) {
+                    applyNoScrollFitMode(scene);
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
                     bgVideo.loop = shouldMovieLoop;
@@ -1446,6 +1443,7 @@
                     bgVideo.loop = false;
                     runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
                 } else {
+                    applyNoScrollFitMode(scene);
                     bgVideo.loop = false;
                     bgVideo.style.display = "none";
                     bgVideo.pause();
@@ -1464,6 +1462,7 @@
                 lastMovieLoop = shouldMovieLoop;
             } else if (isMovie || scene.bgType === "image") {
                 if (isMovie && effectiveBgValue) {
+                    applyNoScrollFitMode(scene);
                     bgVideo.loop = shouldMovieLoop;
                     bgVideo.muted = !useMovieAudio;
                     bgVideo.style.display = "block";
@@ -1472,6 +1471,7 @@
                     if (forceApplyBg && parsedBg.durationMs > 0) {
                         runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
                     } else if (forceApplyBg) {
+                        applyNoScrollFitMode(scene);
                         resetCrossfadeLayerImmediate();
                         setBgContainerImageImmediate(effectiveBgValue, scene);
                     }
