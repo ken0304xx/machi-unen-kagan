@@ -93,6 +93,7 @@
             }
         }
 
+        /* 背面レイヤー（次の画像Bを0px位置に配置して待機・スクロール） */
         #bg-container {
             position: absolute;
             top: 0;
@@ -103,11 +104,11 @@
             opacity: 1;
             background-size: cover;
             background-position: center;
-            transition: opacity 0.35s ease;
             will-change: transform, opacity;
         }
         #bg-container.bg-fade-out {
             opacity: 0 !important;
+            transition: opacity 0.6s ease;
         }
         #bg-container.panning {
             animation: bgPanLinear 40s linear forwards;
@@ -117,6 +118,30 @@
             height: 100%;
             transform: none !important;
             animation: none !important;
+            background-size: 100% 100% !important;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 前面レイヤー（現在の画像Aを現在位置のまま残し、フェードアウトさせる） */
+        #bg-front-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: calc(100% + 120px);
+            height: 100%;
+            z-index: 2;
+            opacity: 0;
+            background-size: cover;
+            background-position: center;
+            pointer-events: none;
+            display: none;
+            will-change: opacity;
+        }
+        #bg-front-layer.no-scroll-fit {
+            width: 100%;
+            height: 100%;
+            transform: none !important;
             background-size: 100% 100% !important;
             background-repeat: no-repeat;
             background-position: center;
@@ -296,6 +321,7 @@
             <div id="bg-container">
                 <video id="bg-video" autoplay playsinline></video>
             </div>
+            <div id="bg-front-layer"></div>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player" loop></audio>
@@ -338,6 +364,7 @@
 
         const stageEl = document.getElementById("stage");
         const bgContainer = document.getElementById("bg-container");
+        const bgFrontLayer = document.getElementById("bg-front-layer");
         const bgVideo = document.getElementById("bg-video");
         const rainCanvas = document.getElementById("rain-canvas");
         bgVideo.loop = false;
@@ -686,9 +713,9 @@
             return { applyScene, stop, resize };
         })(rainCanvas, stageEl);
 
-        const DEFAULT_BG_FADE_MS = 250;
-        let bgSwitchTimer = null;
-        let bgSwitchRafId = null;
+        const DEFAULT_BG_FADE_MS = 400;
+        let frontFadeTimer = null;
+        let frontFadeRafId = null;
 
         function parseDurationToMs(rawDuration, fallbackMs = DEFAULT_BG_FADE_MS) {
             if (rawDuration === undefined || rawDuration === null) return fallbackMs;
@@ -765,15 +792,25 @@
             };
         }
 
-        function clearBgSwitchTimer() {
-            if (bgSwitchTimer !== null) {
-                clearTimeout(bgSwitchTimer);
-                bgSwitchTimer = null;
+        function clearFrontFadeTimers() {
+            if (frontFadeTimer !== null) {
+                clearTimeout(frontFadeTimer);
+                frontFadeTimer = null;
             }
-            if (bgSwitchRafId !== null) {
-                cancelAnimationFrame(bgSwitchRafId);
-                bgSwitchRafId = null;
+            if (frontFadeRafId !== null) {
+                cancelAnimationFrame(frontFadeRafId);
+                frontFadeRafId = null;
             }
+        }
+
+        function hideFrontLayerImmediate() {
+            clearFrontFadeTimers();
+            bgFrontLayer.style.transition = "none";
+            bgFrontLayer.style.opacity = "0";
+            bgFrontLayer.style.display = "none";
+            bgFrontLayer.style.backgroundImage = "none";
+            bgFrontLayer.style.transform = "";
+            bgFrontLayer.classList.remove("no-scroll-fit");
         }
 
         function setBgContainerImageImmediate(imageUrl, scene = null) {
@@ -1010,10 +1047,10 @@
             return rawText.replace(BG_VALUE_TAG_REGEX, "");
         }
 
-        function transitionToImage(imageUrl, durationMs, scene = null, { resetScroll = true } = {}) {
+        // Aを現在位置のまま前面に残し、Bを背面の0px位置に置いてからAをフェードアウトし、完了後にBのスクロールを開始する
+        function fadeOutFrontAndStartBackScroll(nextImageUrl, durationMs, scene = null, { resetScroll = true } = {}) {
             resetBgFadeOut();
-            clearBgSwitchTimer();
-            const noScroll = isScrollDisabled(scene);
+            clearFrontFadeTimers();
 
             bgVideo.style.display = "none";
             bgVideo.pause();
@@ -1023,45 +1060,58 @@
                 ? durationMs
                 : DEFAULT_BG_FADE_MS;
 
+            const prevBgImage = bgContainer.style.backgroundImage;
+            const prevTransform = getComputedStyle(bgContainer).transform;
+            const prevHadNoScroll = bgContainer.classList.contains("no-scroll-fit");
+
             lastBgType = "image";
-            lastBgValue = imageUrl;
+            lastBgValue = nextImageUrl;
             lastUseMovieAudio = false;
 
-            if (fadeMs <= 0) {
-                bgContainer.style.transition = "none";
-                bgContainer.style.opacity = "1";
-                setBgContainerImageImmediate(imageUrl, scene);
-                if (!noScroll && resetScroll) {
+            // 1. 背面にBをセットし、スクロールは一旦停止して0px位置で待機させる
+            setBgContainerImageImmediate(nextImageUrl, scene);
+            if (isScrollDisabled(scene)) {
+                applyNoScrollFitMode(scene);
+            } else if (resetScroll) {
+                bgContainer.classList.remove("no-scroll-fit");
+                bgContainer.classList.remove("panning");
+                bgContainer.style.transform = "translateX(0px)";
+            }
+
+            const hasPrevImage = Boolean(prevBgImage && prevBgImage !== "none");
+            if (!hasPrevImage || fadeMs <= 0) {
+                hideFrontLayerImmediate();
+                if (!isScrollDisabled(scene) && resetScroll) {
                     restartPanAnimation(scene);
-                } else {
-                    applyNoScrollFitMode(scene);
                 }
                 return;
             }
 
-            const halfMs = Math.max(40, Math.round(fadeMs / 2));
+            // 2. 前面レイヤーに現在のAを現在位置のまま配置して表示
+            bgFrontLayer.classList.toggle("no-scroll-fit", prevHadNoScroll);
+            bgFrontLayer.style.transition = "none";
+            bgFrontLayer.style.display = "block";
+            bgFrontLayer.style.backgroundImage = prevBgImage;
+            bgFrontLayer.style.transform = prevHadNoScroll ? "none" : (prevTransform && prevTransform !== "none" ? prevTransform : "translateX(0px)");
+            bgFrontLayer.style.opacity = "1";
 
-            // 現在の背景をフェードアウトし、透明になったタイミングで画像を差し替えて位置を0pxから再開する
-            bgContainer.style.transition = `opacity ${halfMs}ms ease`;
-            bgContainer.style.opacity = "0";
+            void bgFrontLayer.offsetWidth;
 
-            bgSwitchTimer = setTimeout(() => {
-                bgSwitchTimer = null;
-                bgContainer.style.transition = "none";
-                setBgContainerImageImmediate(imageUrl, scene);
-                if (!noScroll && resetScroll) {
+            // 3. Aをフェードアウト
+            frontFadeRafId = requestAnimationFrame(() => {
+                frontFadeRafId = null;
+                bgFrontLayer.style.transition = `opacity ${fadeMs}ms ease`;
+                bgFrontLayer.style.opacity = "0";
+            });
+
+            // 4. Aのフェードアウト完了後に前面レイヤーを隠し、Bのスクロールを開始
+            frontFadeTimer = setTimeout(() => {
+                frontFadeTimer = null;
+                hideFrontLayerImmediate();
+                if (!isScrollDisabled(scene) && resetScroll) {
                     restartPanAnimation(scene);
-                } else {
-                    applyNoScrollFitMode(scene);
                 }
-
-                bgSwitchRafId = requestAnimationFrame(() => {
-                    void bgContainer.offsetWidth;
-                    bgContainer.style.transition = `opacity ${halfMs}ms ease`;
-                    bgContainer.style.opacity = "1";
-                    bgSwitchRafId = null;
-                });
-            }, halfMs);
+            }, fadeMs);
         }
 
         function applyBgValueImage(entryOrUrl, scene = null) {
@@ -1072,13 +1122,11 @@
             const trimmedUrl = (entry.url || "").trim();
 
             if (!trimmedUrl) {
-                clearBgSwitchTimer();
+                hideFrontLayerImmediate();
                 bgVideo.style.display = "none";
                 bgVideo.pause();
                 bgVideo.muted = true;
                 stopPanAnimation();
-                bgContainer.style.transition = "none";
-                bgContainer.style.opacity = "1";
                 bgContainer.style.backgroundImage = "none";
                 bgContainer.style.background = "#0b0b0b";
 
@@ -1089,7 +1137,7 @@
             }
 
             const isSameImage = lastBgType === "image" && lastBgValue === trimmedUrl;
-            transitionToImage(trimmedUrl, entry.durationMs, scene, { resetScroll: !isSameImage });
+            fadeOutFrontAndStartBackScroll(trimmedUrl, entry.durationMs, scene, { resetScroll: !isSameImage });
         }
 
         function clearTriggeredBgKeysFrom(pageIndex, fromChunkIndex = 0) {
@@ -1389,8 +1437,8 @@
             const noScroll = isScrollDisabled(scene);
 
             if (!isSameBg) {
-                clearBgSwitchTimer();
                 if (isMovie && effectiveBgValue) {
+                    hideFrontLayerImmediate();
                     applyNoScrollFitMode(scene);
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
@@ -1406,15 +1454,15 @@
                     restartPanAnimation(scene);
                 } else if (scene.bgType === "image" && effectiveBgValue) {
                     bgVideo.loop = false;
-                    transitionToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
+                    fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
                 } else {
+                    hideFrontLayerImmediate();
                     applyNoScrollFitMode(scene);
                     bgVideo.loop = false;
                     bgVideo.style.display = "none";
                     bgVideo.pause();
                     bgVideo.muted = true;
                     stopPanAnimation();
-                    bgContainer.style.transition = "none";
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
                 }
@@ -1432,10 +1480,10 @@
                     bgVideo.play().catch(() => {});
                 } else if (scene.bgType === "image" && effectiveBgValue) {
                     if (forceApplyBg && parsedBg.durationMs > 0) {
-                        transitionToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
+                        fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
                     } else if (forceApplyBg) {
+                        hideFrontLayerImmediate();
                         applyNoScrollFitMode(scene);
-                        clearBgSwitchTimer();
                         setBgContainerImageImmediate(effectiveBgValue, scene);
                     }
                 }
