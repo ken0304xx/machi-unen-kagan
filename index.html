@@ -123,7 +123,7 @@
             background-position: center;
         }
 
-        /* 前面レイヤー（現在の画像Aを現在位置のまま残し、フェードアウトさせる） */
+        /* 前面レイヤー（現在の静止画Aを現在位置のまま残し、フェードアウトさせる） */
         #bg-front-layer {
             position: absolute;
             top: 0;
@@ -147,13 +147,21 @@
             background-position: center;
         }
 
+        /* 動画要素（再生中は背景として表示し、静止画切替時は前面でフェードアウトさせる） */
         #bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
+            z-index: 2;
+            opacity: 1;
             display: none;
+            pointer-events: none;
+            will-change: opacity;
         }
-        #bg-container.no-scroll-fit #bg-video {
+        #stage.no-scroll-fit #bg-video {
             object-fit: contain;
         }
 
@@ -318,10 +326,9 @@
         <button class="side-nav-btn" id="prev-btn" onclick="prevPage()">戻る</button>
 
         <div id="stage">
-            <div id="bg-container">
-                <video id="bg-video" autoplay playsinline></video>
-            </div>
+            <div id="bg-container"></div>
             <div id="bg-front-layer"></div>
+            <video id="bg-video" autoplay playsinline></video>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player" loop></audio>
@@ -716,6 +723,8 @@
         const DEFAULT_BG_FADE_MS = 400;
         let frontFadeTimer = null;
         let frontFadeRafId = null;
+        let videoFadeTimer = null;
+        let videoFadeRafId = null;
 
         function parseDurationToMs(rawDuration, fallbackMs = DEFAULT_BG_FADE_MS) {
             if (rawDuration === undefined || rawDuration === null) return fallbackMs;
@@ -803,6 +812,17 @@
             }
         }
 
+        function clearVideoFadeTimers() {
+            if (videoFadeTimer !== null) {
+                clearTimeout(videoFadeTimer);
+                videoFadeTimer = null;
+            }
+            if (videoFadeRafId !== null) {
+                cancelAnimationFrame(videoFadeRafId);
+                videoFadeRafId = null;
+            }
+        }
+
         function hideFrontLayerImmediate() {
             clearFrontFadeTimers();
             bgFrontLayer.style.transition = "none";
@@ -811,6 +831,24 @@
             bgFrontLayer.style.backgroundImage = "none";
             bgFrontLayer.style.transform = "";
             bgFrontLayer.classList.remove("no-scroll-fit");
+        }
+
+        function hideBgVideoImmediate() {
+            clearVideoFadeTimers();
+            bgVideo.style.transition = "none";
+            bgVideo.style.opacity = "0";
+            bgVideo.style.display = "none";
+            bgVideo.pause();
+            bgVideo.muted = true;
+        }
+
+        function showBgVideoImmediate({ loop = false, muted = true } = {}) {
+            clearVideoFadeTimers();
+            bgVideo.loop = loop;
+            bgVideo.muted = muted;
+            bgVideo.style.transition = "none";
+            bgVideo.style.opacity = "1";
+            bgVideo.style.display = "block";
         }
 
         function setBgContainerImageImmediate(imageUrl, scene = null) {
@@ -1047,19 +1085,17 @@
             return rawText.replace(BG_VALUE_TAG_REGEX, "");
         }
 
-        // Aを現在位置のまま前面に残し、Bを背面の0px位置に置いてからAをフェードアウトし、完了後にBのスクロールを開始する
+        // 背面（#bg-container）に静止画Bを0px位置でセットし、前面の動画要素または静止画Aをフェードアウトさせ、完了後にBのスクロールを開始する
         function fadeOutFrontAndStartBackScroll(nextImageUrl, durationMs, scene = null, { resetScroll = true } = {}) {
             resetBgFadeOut();
             clearFrontFadeTimers();
-
-            bgVideo.style.display = "none";
-            bgVideo.pause();
-            bgVideo.muted = true;
+            clearVideoFadeTimers();
 
             const fadeMs = typeof durationMs === "number" && durationMs >= 0
                 ? durationMs
                 : DEFAULT_BG_FADE_MS;
 
+            const wasMovieVisible = bgVideo.style.display !== "none";
             const prevBgImage = bgContainer.style.backgroundImage;
             const prevTransform = getComputedStyle(bgContainer).transform;
             const prevHadNoScroll = bgContainer.classList.contains("no-scroll-fit");
@@ -1068,7 +1104,7 @@
             lastBgValue = nextImageUrl;
             lastUseMovieAudio = false;
 
-            // 1. 背面にBをセットし、スクロールは一旦停止して0px位置で待機させる
+            // 1. 背面に静止画Bをセットし、スクロールは一旦停止して0px位置で待機させる
             setBgContainerImageImmediate(nextImageUrl, scene);
             if (isScrollDisabled(scene)) {
                 applyNoScrollFitMode(scene);
@@ -1078,6 +1114,36 @@
                 bgContainer.style.transform = "translateX(0px)";
             }
 
+            // 2. 直前が動画の場合は、動画要素自体を現在フレームで止めて前面でフェードアウトさせる
+            if (wasMovieVisible && fadeMs > 0) {
+                hideFrontLayerImmediate();
+                bgVideo.pause();
+                bgVideo.muted = true;
+                bgVideo.style.transition = "none";
+                bgVideo.style.opacity = "1";
+                bgVideo.style.display = "block";
+
+                void bgVideo.offsetWidth;
+
+                videoFadeRafId = requestAnimationFrame(() => {
+                    videoFadeRafId = null;
+                    bgVideo.style.transition = `opacity ${fadeMs}ms ease`;
+                    bgVideo.style.opacity = "0";
+                });
+
+                videoFadeTimer = setTimeout(() => {
+                    videoFadeTimer = null;
+                    hideBgVideoImmediate();
+                    if (!isScrollDisabled(scene) && resetScroll) {
+                        restartPanAnimation(scene);
+                    }
+                }, fadeMs);
+                return;
+            }
+
+            hideBgVideoImmediate();
+
+            // 3. 静止画同士の場合は #bg-front-layer をフェードアウトさせる
             const hasPrevImage = Boolean(prevBgImage && prevBgImage !== "none");
             if (!hasPrevImage || fadeMs <= 0) {
                 hideFrontLayerImmediate();
@@ -1087,24 +1153,23 @@
                 return;
             }
 
-            // 2. 前面レイヤーに現在のAを現在位置のまま配置して表示
             bgFrontLayer.classList.toggle("no-scroll-fit", prevHadNoScroll);
             bgFrontLayer.style.transition = "none";
             bgFrontLayer.style.display = "block";
             bgFrontLayer.style.backgroundImage = prevBgImage;
-            bgFrontLayer.style.transform = prevHadNoScroll ? "none" : (prevTransform && prevTransform !== "none" ? prevTransform : "translateX(0px)");
+            bgFrontLayer.style.transform = prevHadNoScroll
+                ? "none"
+                : (prevTransform && prevTransform !== "none" ? prevTransform : "translateX(0px)");
             bgFrontLayer.style.opacity = "1";
 
             void bgFrontLayer.offsetWidth;
 
-            // 3. Aをフェードアウト
             frontFadeRafId = requestAnimationFrame(() => {
                 frontFadeRafId = null;
                 bgFrontLayer.style.transition = `opacity ${fadeMs}ms ease`;
                 bgFrontLayer.style.opacity = "0";
             });
 
-            // 4. Aのフェードアウト完了後に前面レイヤーを隠し、Bのスクロールを開始
             frontFadeTimer = setTimeout(() => {
                 frontFadeTimer = null;
                 hideFrontLayerImmediate();
@@ -1123,9 +1188,7 @@
 
             if (!trimmedUrl) {
                 hideFrontLayerImmediate();
-                bgVideo.style.display = "none";
-                bgVideo.pause();
-                bgVideo.muted = true;
+                hideBgVideoImmediate();
                 stopPanAnimation();
                 bgContainer.style.backgroundImage = "none";
                 bgContainer.style.background = "#0b0b0b";
@@ -1356,10 +1419,12 @@
 
         function applyNoScrollFitMode(scene) {
             if (isScrollDisabled(scene)) {
+                stageEl.classList.add("no-scroll-fit");
                 bgContainer.classList.add("no-scroll-fit");
                 bgContainer.classList.remove("panning");
                 bgContainer.style.transform = "";
             } else {
+                stageEl.classList.remove("no-scroll-fit");
                 bgContainer.classList.remove("no-scroll-fit");
             }
         }
@@ -1374,6 +1439,7 @@
                 applyNoScrollFitMode(scene);
                 return;
             }
+            stageEl.classList.remove("no-scroll-fit");
             bgContainer.classList.remove("no-scroll-fit");
             bgContainer.classList.remove("panning");
             bgContainer.style.transform = "translateX(0px)";
@@ -1442,13 +1508,11 @@
                     applyNoScrollFitMode(scene);
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
-                    bgVideo.loop = shouldMovieLoop;
-                    bgVideo.muted = !useMovieAudio;
+                    showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
                     if (bgVideo.getAttribute("src") !== effectiveBgValue) {
                         bgVideo.src = effectiveBgValue;
                         bgVideo.load();
                     }
-                    bgVideo.style.display = "block";
                     bgVideo.currentTime = 0;
                     bgVideo.play().catch(() => {});
                     restartPanAnimation(scene);
@@ -1457,11 +1521,8 @@
                     fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
                 } else {
                     hideFrontLayerImmediate();
+                    hideBgVideoImmediate();
                     applyNoScrollFitMode(scene);
-                    bgVideo.loop = false;
-                    bgVideo.style.display = "none";
-                    bgVideo.pause();
-                    bgVideo.muted = true;
                     stopPanAnimation();
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
@@ -1474,15 +1535,14 @@
             } else if (isMovie || scene.bgType === "image") {
                 if (isMovie && effectiveBgValue) {
                     applyNoScrollFitMode(scene);
-                    bgVideo.loop = shouldMovieLoop;
-                    bgVideo.muted = !useMovieAudio;
-                    bgVideo.style.display = "block";
+                    showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
                     bgVideo.play().catch(() => {});
                 } else if (scene.bgType === "image" && effectiveBgValue) {
                     if (forceApplyBg && parsedBg.durationMs > 0) {
                         fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
                     } else if (forceApplyBg) {
                         hideFrontLayerImmediate();
+                        hideBgVideoImmediate();
                         applyNoScrollFitMode(scene);
                         setBgContainerImageImmediate(effectiveBgValue, scene);
                     }
