@@ -380,7 +380,7 @@ const TIPS_DICT2 = {
 const SCENARIO2 = [
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
-        text: "AM04:00 宮下公園周辺\n\n「うわあ」\n老人はハネ起きた。\n死ぬところだった。\n全身がびっしょり汗をかいている。\n「もあい……また、夢か」\n――夢でよかった。\nこの六十年、いつもそう思う。\n老人は身を起こして、小用に立った。",
+        text: "AM04:00 宮下公園周辺\n\n<SE 起きる>「うわあ」\n老人はハネ起きた。\n死ぬところだった。\n全身がびっしょり汗をかいている。\n「もあい……また、夢か」\n――夢でよかった。\nこの六十年、いつもそう思う。\n老人は身を起こして、小用に立った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200010.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
@@ -393,7 +393,7 @@ const SCENARIO2 = [
         scroll: "none",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/cat.mp4",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
@@ -401,7 +401,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200030.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
@@ -409,7 +409,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200040.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
@@ -417,7 +417,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200050.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
@@ -425,7 +425,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200060.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
@@ -433,7 +433,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200070.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-        bgmCrossfade: true
+        bgmLoopCrossfade: true
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",
@@ -461,28 +461,28 @@ const SCENARIO2 = [
         text: "「あの……」\n老人はうれしそうに飛び上がった。\n涼やかなこの声は、昨日の貴婦人だ。\n「おはようございます。昨日は失礼をいたしました」\n「いやいや、とんでもない！」\n「お隣へ、よろしゅうございますか？」\n「むほん……どうぞ。[[同甘共苦]]。かまいませんとも！」\n貴婦人は老人の隣へ、気恥ずかしそうに腰を下ろした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201040.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/ichizu.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（貴婦人との再会・指切り）",
         text: "「[[吉日良辰]]。今日はヴェルレーヌですか」\n「は……？」\n「昨日は、リルケとハイネだった」老人は老婦人が手にしている詩集の名をいった。\n「まあ……そんなことまで」\n貴婦人は少女のように頬を染めた。\n「読書は、人を結びつけても、別れさせることはないとおっしゃいましたね？ 本当だということが、いまわかりました」\n「巷に雨の降るごとく、わが心にも涙ふる……私はこの堀口大學訳詩のヴェルレーヌが好きです」\n「まあ……わたくしもですの！」\n老婦人は少女のように目を輝かせて老人を見つめた。\n「はは、[[一衣帯水]]。それは光栄です」\n「あの……もし失礼でなかったら」\n遠慮がちに貴婦人はいった。\n「どんなお仕事を、なさっていらっしゃるのかを」\n「ああ……もあい、いまは、ただの隠居です」\n「まあ……では、以前は？」\n「[[有為転変]]。たいしたことはしておりませんが」\n老人は流れる雲を見上げた。\n「……実は、しばらくの間、動物園に勤めておりました」\n「まあ、動物園に!?」\n貴婦人は童女のように目を輝かせた。\n「それじゃ……あの、園長さん?!」\n口調は尊敬に満ちている。\n「[[陶犬瓦鶏]]。そんなに偉くはありません。まあ、飼育係とでもいったところですか」\n「まあすごい！ それで、どんな動物を?!」\n「ええっと……そうですね」\n老人は昔の幾人かの顔を思い浮かべた。\n「タヌキにキツネ、カバにトラ……あとは、ゴリラと、サルの山、といったところですか」\n「まあステキ！」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201050.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/ichizu.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（貴婦人との再会・指切り）",
         text: "「そうそう。それから、ワニ、なんてのもいましたな」\n「まあ、ワニ?!」\n「ええ。ワニです」\n「ンまあ、何てすばらしいんでしょ！」\n貴婦人は外人のように身をよじった。\n「私、動物園って大好きなんですよ！」\n「そうだ……」老人はふと思いついたアイデアを口にした。\n「よろしかったら、今度ご一緒に、いかがです？」\n「え……？」\n「上野動物園へ。二人で日を決めて。ご案内しますよ」\nその思いつきは、老人を少なからず興奮させた。\n「まぁ……ハイ！」老婦人はいまにも舞い上がりそうだ。「わたくし、お弁当を作って参りますわ！」\n「[[流風余韻]]。はは、それはいい」\n思わず口調がはずんでいる。\n「必ず！……必ず参りましょうね！」\n「[[欣喜雀躍]]。こちらからお願いしたいくらいです」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201060.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/ichizu.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（貴婦人との再会・指切り）",
         text: "「うれしい。じゃ、ゲンマン！」\n「ゲ……ゲンマン?!」\n「あら。おイヤですの？」\n「[[雅人深致]]。とんでもない。望むところです」\n老人は右手の小指を立てた。\n老貴婦人の白い小指が、それにからんだ。\n「♪指切りゲンマン、うそついたら針千本のーます♡」\n彼女は美しく、少女のように歌った。それから二人は、声を合わせて笑った。\n「では、いつにいたしましょう？」\n「私はいつでもかまいませんが。来週あたり、いかがです？」\n「サンセイ！ わたくしもそのあたりが丁度」\n「はは、ではそのように。今日はこの辺で」\n老人はあっさりと立ち上がった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201070.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/ichizu.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（貴婦人との再会・指切り）",

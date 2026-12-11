@@ -331,8 +331,8 @@
             <video id="bg-video" autoplay playsinline></video>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
-            <audio id="bgm-player" loop></audio>
-            <audio id="bgm-player-next" loop></audio>
+            <audio id="bgm-player"></audio>
+            <audio id="bgm-player-next"></audio>
 
             <div id="app">
                 <div id="text-screen">
@@ -361,95 +361,21 @@
         const isSoundOn = true;
         let currentBgmSrc = "";
 
-        // SCENARIO未指定時のデフォルトBGMオプション
-        const DEFAULT_BGM_OPTIONS = {
-            enabled: true,         // 曲切り替え時のクロスフェード有効化
-            durationMs: 600,       // クロスフェード時間（ms）
-            seamlessLoop: true,    // ループ終端手前巻き戻しによる途切れ防止
-            loopLeadSec: 0.12      // 終了何秒前に先頭（0秒）へ戻すか
+        // 同一曲ループ時のクロスフェード全体デフォルト値
+        const DEFAULT_BGM_LOOP_CROSSFADE = {
+            fadeSec: 0.35,   // ループ終端の何秒前からクロスフェードを開始するか（秒）
+            stepMs: 30       // 音量フェードの更新間隔（ms）
         };
-        let activeBgmOptions = Object.assign({}, DEFAULT_BGM_OPTIONS);
 
-        function resolveSceneBgmOptions(scene, overrideOptions = null) {
-            const resolved = Object.assign({}, DEFAULT_BGM_OPTIONS);
-            if (scene && typeof scene === "object") {
-                const rawObj = scene.bgmOptions || scene.bgmOption;
-                if (rawObj && typeof rawObj === "object") {
-                    if (typeof rawObj.enabled === "boolean") resolved.enabled = rawObj.enabled;
-                    if (typeof rawObj.crossfade === "boolean") resolved.enabled = rawObj.crossfade;
-                    if (typeof rawObj.durationMs === "number" && Number.isFinite(rawObj.durationMs) && rawObj.durationMs >= 0) {
-                        resolved.durationMs = rawObj.durationMs;
-                    }
-                    if (typeof rawObj.seamlessLoop === "boolean") resolved.seamlessLoop = rawObj.seamlessLoop;
-                    if (typeof rawObj.loopLeadSec === "number" && Number.isFinite(rawObj.loopLeadSec) && rawObj.loopLeadSec >= 0) {
-                        resolved.loopLeadSec = rawObj.loopLeadSec;
-                    }
-                }
-                if (typeof scene.bgmCrossfade === "boolean") resolved.enabled = scene.bgmCrossfade;
-                if (typeof scene.bgmFadeMs === "number" && Number.isFinite(scene.bgmFadeMs) && scene.bgmFadeMs >= 0) {
-                    resolved.durationMs = scene.bgmFadeMs;
-                }
-                if (typeof scene.bgmSeamlessLoop === "boolean") resolved.seamlessLoop = scene.bgmSeamlessLoop;
-                if (typeof scene.bgmLoopLeadSec === "number" && Number.isFinite(scene.bgmLoopLeadSec) && scene.bgmLoopLeadSec >= 0) {
-                    resolved.loopLeadSec = scene.bgmLoopLeadSec;
-                }
-            }
-            if (overrideOptions && typeof overrideOptions === "object") {
-                if (typeof overrideOptions.enabled === "boolean") resolved.enabled = overrideOptions.enabled;
-                if (typeof overrideOptions.crossfade === "boolean") resolved.enabled = overrideOptions.crossfade;
-                if (typeof overrideOptions.durationMs === "number" && Number.isFinite(overrideOptions.durationMs) && overrideOptions.durationMs >= 0) {
-                    resolved.durationMs = overrideOptions.durationMs;
-                }
-                if (typeof overrideOptions.seamlessLoop === "boolean") resolved.seamlessLoop = overrideOptions.seamlessLoop;
-                if (typeof overrideOptions.loopLeadSec === "number" && Number.isFinite(overrideOptions.loopLeadSec) && overrideOptions.loopLeadSec >= 0) {
-                    resolved.loopLeadSec = overrideOptions.loopLeadSec;
-                }
-            }
-            return resolved;
-        }
+        let activeLoopCrossfadeEnabled = false;
+        let isLoopCrossfading = false;
+        let loopFadeTimer = null;
 
-        function parseBgmTagSpec(rawSpec) {
-            const trimmed = String(rawSpec || "").trim();
-            if (!trimmed) return { name: "", options: null };
-
-            const tokens = trimmed.split(/\s+/);
-            const nameParts = [];
-            const options = {};
-            let hasOption = false;
-
-            for (const token of tokens) {
-                const kv = token.match(/^(enabled|crossfade|durationMs|seamlessLoop|loopLeadSec)=(.+)$/i);
-                if (!kv) {
-                    nameParts.push(token);
-                    continue;
-                }
-                const key = kv[1].toLowerCase();
-                const val = kv[2].trim();
-                if (key === "enabled" || key === "crossfade") {
-                    options.enabled = val === "true" || val === "1";
-                    hasOption = true;
-                } else if (key === "durationms") {
-                    const num = parseDurationToMs(val, NaN);
-                    if (!Number.isNaN(num)) {
-                        options.durationMs = num;
-                        hasOption = true;
-                    }
-                } else if (key === "seamlessloop") {
-                    options.seamlessLoop = val === "true" || val === "1";
-                    hasOption = true;
-                } else if (key === "loopleadsec") {
-                    const sec = parseFloat(val);
-                    if (Number.isFinite(sec) && sec >= 0) {
-                        options.loopLeadSec = sec;
-                        hasOption = true;
-                    }
-                }
-            }
-
-            return {
-                name: nameParts.join(" ").trim(),
-                options: hasOption ? options : null
-            };
+        function isSceneLoopCrossfadeEnabled(scene) {
+            if (!scene || typeof scene !== "object") return false;
+            if (scene.bgmLoopCrossfade === true) return true;
+            if (scene.bgmOptions && scene.bgmOptions.loopCrossfade === true) return true;
+            return false;
         }
 
         let lastBgType = "";
@@ -480,34 +406,111 @@
         let activeBgmEl = bgmPlayer;
         let standbyBgmEl = bgmPlayerNext;
 
-        function configureBgmAudioElement(audioEl) {
+        function clearLoopFadeTimer() {
+            if (loopFadeTimer !== null) {
+                clearInterval(loopFadeTimer);
+                loopFadeTimer = null;
+            }
+            isLoopCrossfading = false;
+        }
+
+        function stopStandbyBgm() {
+            standbyBgmEl.pause();
+            standbyBgmEl.removeAttribute("src");
+            standbyBgmEl.volume = 0;
+        }
+
+        function syncBgmLoopMode() {
+            if (activeLoopCrossfadeEnabled) {
+                activeBgmEl.loop = false;
+                standbyBgmEl.loop = false;
+            } else {
+                clearLoopFadeTimer();
+                stopStandbyBgm();
+                activeBgmEl.loop = true;
+                standbyBgmEl.loop = false;
+            }
+        }
+
+        function triggerSeamlessLoopCrossfade(currentEl) {
+            if (!isSoundOn || !activeLoopCrossfadeEnabled || !currentBgmSrc) return;
+            if (isLoopCrossfading || currentEl !== activeBgmEl || currentEl.paused) return;
+
+            const nextEl = standbyBgmEl;
+            isLoopCrossfading = true;
+
+            nextEl.pause();
+            nextEl.loop = false;
+            if (nextEl.src !== currentEl.src) {
+                nextEl.src = currentBgmSrc;
+            }
+            nextEl.currentTime = 0;
+            nextEl.volume = 0;
+            nextEl.play().catch(() => {});
+
+            const prevStartVol = currentEl.volume > 0.01 ? currentEl.volume : 1.0;
+            const fadeMs = Math.max(60, Math.round(DEFAULT_BGM_LOOP_CROSSFADE.fadeSec * 1000));
+            const stepMs = Math.max(15, DEFAULT_BGM_LOOP_CROSSFADE.stepMs);
+            const totalSteps = Math.max(1, Math.round(fadeMs / stepMs));
+            let step = 0;
+
+            activeBgmEl = nextEl;
+            standbyBgmEl = currentEl;
+
+            if (loopFadeTimer !== null) {
+                clearInterval(loopFadeTimer);
+            }
+
+            loopFadeTimer = setInterval(() => {
+                step++;
+                const progress = Math.min(1, step / totalSteps);
+                currentEl.volume = Math.max(0, prevStartVol * (1 - progress));
+                nextEl.volume = Math.min(1, progress);
+
+                if (step >= totalSteps) {
+                    clearInterval(loopFadeTimer);
+                    loopFadeTimer = null;
+                    isLoopCrossfading = false;
+                    currentEl.pause();
+                    currentEl.currentTime = 0;
+                    currentEl.volume = 0;
+                    nextEl.volume = 1.0;
+                }
+            }, stepMs);
+        }
+
+        function configureLoopCrossfadeListeners(audioEl) {
             if (!audioEl) return;
-            audioEl.loop = !activeBgmOptions.seamlessLoop;
-            audioEl.volume = 1.0;
-
             audioEl.addEventListener("timeupdate", () => {
-                if (!activeBgmOptions.seamlessLoop) return;
-                if (audioEl !== activeBgmEl || audioEl.paused) return;
-                const dur = audioEl.duration;
-                if (!Number.isFinite(dur) || dur <= activeBgmOptions.loopLeadSec + 0.05) return;
+                if (!isSoundOn || !activeLoopCrossfadeEnabled || !currentBgmSrc) return;
+                if (audioEl !== activeBgmEl || audioEl.paused || isLoopCrossfading) return;
 
-                if (dur - audioEl.currentTime <= activeBgmOptions.loopLeadSec) {
-                    audioEl.currentTime = 0;
-                    if (audioEl.paused) {
-                        audioEl.play().catch(() => {});
-                    }
+                const dur = audioEl.duration;
+                const leadSec = DEFAULT_BGM_LOOP_CROSSFADE.fadeSec;
+                if (!Number.isFinite(dur) || dur <= leadSec + 0.1) return;
+
+                if (dur - audioEl.currentTime <= leadSec) {
+                    triggerSeamlessLoopCrossfade(audioEl);
                 }
             });
 
             audioEl.addEventListener("ended", () => {
-                if (audioEl !== activeBgmEl || !currentBgmSrc || !isSoundOn) return;
-                audioEl.currentTime = 0;
-                audioEl.play().catch(() => {});
+                if (!isSoundOn || !currentBgmSrc) return;
+                if (activeLoopCrossfadeEnabled) {
+                    if (audioEl === activeBgmEl && !isLoopCrossfading) {
+                        audioEl.currentTime = 0;
+                        audioEl.volume = 1.0;
+                        audioEl.play().catch(() => {});
+                    }
+                } else if (audioEl === activeBgmEl) {
+                    audioEl.currentTime = 0;
+                    audioEl.play().catch(() => {});
+                }
             });
         }
 
-        configureBgmAudioElement(bgmPlayer);
-        configureBgmAudioElement(bgmPlayerNext);
+        configureLoopCrossfadeListeners(bgmPlayer);
+        configureLoopCrossfadeListeners(bgmPlayerNext);
 
         const appEl = document.getElementById("app");
         const textScreenEl = document.getElementById("text-screen");
@@ -1021,167 +1024,42 @@
             return tipsModalEl.style.display === "flex";
         }
 
-        const BGM_FADE_STEP_MS = 30;
-        let bgmFadeTimer = null;
-        let pendingBgmTransitionId = 0;
-
-        function clearBgmFadeTimer() {
-            if (bgmFadeTimer !== null) {
-                clearInterval(bgmFadeTimer);
-                bgmFadeTimer = null;
-            }
-        }
-
-        function stopStandbyBgm() {
-            standbyBgmEl.pause();
-            standbyBgmEl.removeAttribute("src");
-            standbyBgmEl.volume = 0;
-        }
-
-        function startNewBgmImmediate(targetSrc, transitionId) {
+        function setBgmSource(targetSrc, { forceRestart = false, loopCrossfade = activeLoopCrossfadeEnabled } = {}) {
             if (!isSoundOn) return;
-            if (transitionId !== pendingBgmTransitionId) return;
+            activeLoopCrossfadeEnabled = Boolean(loopCrossfade);
+            syncBgmLoopMode();
 
+            if (!targetSrc) {
+                clearLoopFadeTimer();
+                currentBgmSrc = "";
+                activeBgmEl.pause();
+                activeBgmEl.removeAttribute("src");
+                activeBgmEl.volume = 1.0;
+                stopStandbyBgm();
+                return;
+            }
+
+            if (targetSrc === currentBgmSrc && !forceRestart) {
+                if (!isLoopCrossfading) {
+                    activeBgmEl.volume = 1.0;
+                }
+                ensureBgmPlaying();
+                return;
+            }
+
+            clearLoopFadeTimer();
             stopStandbyBgm();
             currentBgmSrc = targetSrc;
             activeBgmEl.pause();
-            activeBgmEl.loop = !activeBgmOptions.seamlessLoop;
             activeBgmEl.src = currentBgmSrc;
             activeBgmEl.currentTime = 0;
             activeBgmEl.volume = 1.0;
             activeBgmEl.play().catch(() => {});
         }
 
-        function stopBgmImmediate(transitionId) {
-            if (transitionId !== pendingBgmTransitionId) return;
-            currentBgmSrc = "";
-            activeBgmEl.pause();
-            activeBgmEl.removeAttribute("src");
-            activeBgmEl.volume = 1.0;
-            stopStandbyBgm();
-        }
-
-        function crossfadeBgm(targetSrc, options = activeBgmOptions) {
-            const transitionId = ++pendingBgmTransitionId;
-            clearBgmFadeTimer();
-
-            const prevPlayer = activeBgmEl;
-            const nextPlayer = standbyBgmEl;
-            const canFadeCurrent =
-                currentBgmSrc !== "" &&
-                !prevPlayer.paused &&
-                prevPlayer.volume > 0.01;
-
-            if (!targetSrc) {
-                if (!options.enabled || !canFadeCurrent || options.durationMs <= 0) {
-                    stopBgmImmediate(transitionId);
-                    return;
-                }
-                const startVol = prevPlayer.volume;
-                const fadeMs = Math.max(50, options.durationMs);
-                const totalSteps = Math.max(1, Math.round(fadeMs / BGM_FADE_STEP_MS));
-                let step = 0;
-                currentBgmSrc = "";
-
-                bgmFadeTimer = setInterval(() => {
-                    if (transitionId !== pendingBgmTransitionId) {
-                        clearBgmFadeTimer();
-                        return;
-                    }
-                    step++;
-                    prevPlayer.volume = Math.max(0, startVol * (1 - step / totalSteps));
-                    if (step >= totalSteps) {
-                        clearBgmFadeTimer();
-                        prevPlayer.pause();
-                        prevPlayer.removeAttribute("src");
-                        prevPlayer.volume = 1.0;
-                    }
-                }, BGM_FADE_STEP_MS);
-                return;
-            }
-
-            if (!options.enabled || !canFadeCurrent || options.durationMs <= 0) {
-                startNewBgmImmediate(targetSrc, transitionId);
-                return;
-            }
-
-            currentBgmSrc = targetSrc;
-            nextPlayer.pause();
-            nextPlayer.loop = !options.seamlessLoop;
-            nextPlayer.src = targetSrc;
-            nextPlayer.currentTime = 0;
-            nextPlayer.volume = 0;
-            nextPlayer.play().catch(() => {});
-
-            activeBgmEl = nextPlayer;
-            standbyBgmEl = prevPlayer;
-
-            const prevStartVol = prevPlayer.volume;
-            const fadeMs = Math.max(50, options.durationMs);
-            const totalSteps = Math.max(1, Math.round(fadeMs / BGM_FADE_STEP_MS));
-            let step = 0;
-
-            bgmFadeTimer = setInterval(() => {
-                if (transitionId !== pendingBgmTransitionId) {
-                    clearBgmFadeTimer();
-                    return;
-                }
-                step++;
-                const progress = Math.min(1, step / totalSteps);
-                prevPlayer.volume = Math.max(0, prevStartVol * (1 - progress));
-                nextPlayer.volume = Math.min(1, progress);
-
-                if (step >= totalSteps) {
-                    clearBgmFadeTimer();
-                    prevPlayer.pause();
-                    prevPlayer.removeAttribute("src");
-                    prevPlayer.volume = 1.0;
-                    nextPlayer.volume = 1.0;
-                }
-            }, BGM_FADE_STEP_MS);
-        }
-
-        function setBgmSource(targetSrc, { forceRestart = false, options = null } = {}) {
-            if (!isSoundOn) return;
-            const effectiveOptions = options || activeBgmOptions;
-            activeBgmOptions = effectiveOptions;
-            activeBgmEl.loop = !effectiveOptions.seamlessLoop;
-
-            if (!targetSrc) {
-                if (currentBgmSrc !== "" || !activeBgmEl.paused) {
-                    crossfadeBgm("", effectiveOptions);
-                } else {
-                    pendingBgmTransitionId++;
-                    clearBgmFadeTimer();
-                    currentBgmSrc = "";
-                }
-                return;
-            }
-
-            if (targetSrc === currentBgmSrc && !forceRestart) {
-                if (bgmFadeTimer !== null) {
-                    pendingBgmTransitionId++;
-                    clearBgmFadeTimer();
-                    activeBgmEl.volume = 1.0;
-                    stopStandbyBgm();
-                }
-                ensureBgmPlaying();
-                return;
-            }
-
-            if (targetSrc === currentBgmSrc && forceRestart) {
-                pendingBgmTransitionId++;
-                clearBgmFadeTimer();
-                startNewBgmImmediate(targetSrc, pendingBgmTransitionId);
-                return;
-            }
-
-            crossfadeBgm(targetSrc, effectiveOptions);
-        }
-
         function ensureBgmPlaying() {
             if (!isSoundOn || !currentBgmSrc) return;
-            if (bgmFadeTimer === null) {
+            if (!isLoopCrossfading) {
                 activeBgmEl.volume = 1.0;
             }
             if (activeBgmEl.paused) {
@@ -1208,21 +1086,21 @@
             seAudio.play().catch(() => {});
         }
 
-        function applyBgmTag(rawBgmSpec, scene = null) {
+        function applyBgmTag(bgmName, scene = null) {
             if (!isSoundOn) return;
-            const parsed = parseBgmTagSpec(rawBgmSpec);
-            const sceneOptions = resolveSceneBgmOptions(scene, parsed.options);
+            const trimmed = (bgmName || "").trim();
+            const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
 
-            if (!parsed.name) {
-                setBgmSource("", { forceRestart: true, options: sceneOptions });
+            if (!trimmed) {
+                setBgmSource("", { forceRestart: true, loopCrossfade });
                 return;
             }
 
             const dict = getDictValue("BGM_DICT") || {};
-            const src = dict[parsed.name] || parsed.name;
+            const src = dict[trimmed] || trimmed;
             if (!src) return;
 
-            setBgmSource(src, { forceRestart: true, options: sceneOptions });
+            setBgmSource(src, { forceRestart: true, loopCrossfade });
         }
 
         const BG_VALUE_TAG_REGEX = /<bgValue(?:\s+([^>]*))?>/gi;
@@ -1388,7 +1266,9 @@
                     }
                 } else if (/^bgm\b/i.test(inner)) {
                     const name = inner.replace(/^bgm\s*/i, "").trim();
-                    tags.push({ type: "bgm", name });
+                    if (name) {
+                        tags.push({ type: "bgm", name });
+                    }
                 }
             }
             return tags;
@@ -1709,21 +1589,21 @@
                 }
             }
 
-            const sceneBgmOptions = resolveSceneBgmOptions(scene);
+            const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
             const targetBgm = useMovieAudio ? "" : (scene.bgm || "");
             if (restoreSceneBgm) {
                 if (targetBgm !== currentBgmSrc) {
-                    setBgmSource(targetBgm, { forceRestart: true, options: sceneBgmOptions });
+                    setBgmSource(targetBgm, { forceRestart: true, loopCrossfade });
                 } else if (currentBgmSrc) {
-                    activeBgmOptions = sceneBgmOptions;
-                    activeBgmEl.loop = !sceneBgmOptions.seamlessLoop;
+                    activeLoopCrossfadeEnabled = loopCrossfade;
+                    syncBgmLoopMode();
                     ensureBgmPlaying();
                 }
             } else if (targetBgm !== currentBgmSrc) {
-                setBgmSource(targetBgm, { forceRestart: false, options: sceneBgmOptions });
+                setBgmSource(targetBgm, { forceRestart: false, loopCrossfade });
             } else if (currentBgmSrc) {
-                activeBgmOptions = sceneBgmOptions;
-                activeBgmEl.loop = !sceneBgmOptions.seamlessLoop;
+                activeLoopCrossfadeEnabled = loopCrossfade;
+                syncBgmLoopMode();
                 ensureBgmPlaying();
             }
         }
