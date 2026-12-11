@@ -1082,7 +1082,7 @@
             lastBgValue = imageUrl;
             lastUseMovieAudio = false;
 
-            if (!noScroll && !bgContainer.classList.contains("panning")) {
+            if (!noScroll) {
                 restartPanAnimation(scene);
             }
 
@@ -1476,7 +1476,7 @@
                 }
                 if (noScroll) {
                     applyNoScrollFitMode(scene);
-                } else if (!bgContainer.classList.contains("panning")) {
+                } else {
                     restartPanAnimation(scene);
                 }
             }
