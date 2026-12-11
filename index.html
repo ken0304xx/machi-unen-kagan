@@ -1041,7 +1041,7 @@
             return rawText.replace(BG_VALUE_TAG_REGEX, "");
         }
 
-        function runCrossfadeToImage(imageUrl, durationMs, scene = null) {
+        function runCrossfadeToImage(imageUrl, durationMs, scene = null, { resetScroll = true } = {}) {
             resetBgFadeOut();
             clearBgCrossfadeTimer();
             const noScroll = isScrollDisabled(scene);
@@ -1064,7 +1064,9 @@
                 lastBgType = "image";
                 lastBgValue = imageUrl;
                 lastUseMovieAudio = false;
-                restartPanAnimation(scene);
+                if (!noScroll && resetScroll) {
+                    restartPanAnimation(scene);
+                }
                 return;
             }
 
@@ -1082,7 +1084,7 @@
             lastBgValue = imageUrl;
             lastUseMovieAudio = false;
 
-            if (!noScroll) {
+            if (!noScroll && resetScroll) {
                 restartPanAnimation(scene);
             }
 
@@ -1125,7 +1127,8 @@
                 return;
             }
 
-            runCrossfadeToImage(trimmedUrl, entry.durationMs, scene);
+            const isSameImage = lastBgType === "image" && lastBgValue === trimmedUrl;
+            runCrossfadeToImage(trimmedUrl, entry.durationMs, scene, { resetScroll: !isSameImage });
         }
 
         function clearTriggeredBgKeysFrom(pageIndex, fromChunkIndex = 0) {
@@ -1417,7 +1420,6 @@
                 : scene.bgValue;
 
             const isSameBg =
-                !forceApplyBg &&
                 scene.bgType === lastBgType &&
                 effectiveBgValue === lastBgValue &&
                 useMovieAudio === lastUseMovieAudio &&
@@ -1442,7 +1444,7 @@
                     restartPanAnimation(scene);
                 } else if (scene.bgType === "image" && effectiveBgValue) {
                     bgVideo.loop = false;
-                    runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene);
+                    runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
                 } else {
                     bgVideo.loop = false;
                     bgVideo.style.display = "none";
@@ -1467,17 +1469,15 @@
                     bgVideo.style.display = "block";
                     bgVideo.play().catch(() => {});
                 } else if (scene.bgType === "image" && effectiveBgValue) {
-                    if (parsedBg.durationMs > 0) {
-                        runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene);
-                    } else {
+                    if (forceApplyBg && parsedBg.durationMs > 0) {
+                        runCrossfadeToImage(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
+                    } else if (forceApplyBg) {
                         resetCrossfadeLayerImmediate();
                         setBgContainerImageImmediate(effectiveBgValue, scene);
                     }
                 }
                 if (noScroll) {
                     applyNoScrollFitMode(scene);
-                } else {
-                    restartPanAnimation(scene);
                 }
             }
 
