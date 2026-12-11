@@ -383,7 +383,8 @@ const SCENARIO2 = [
         text: "AM04:00 宮下公園周辺\n\n「うわあ」\n老人はハネ起きた。\n死ぬところだった。\n全身がびっしょり汗をかいている。\n「もあい……また、夢か」\n――夢でよかった。\nこの六十年、いつもそう思う。\n老人は身を起こして、小用に立った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200010.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
@@ -391,42 +392,48 @@ const SCENARIO2 = [
         bgType: "movie",
         scroll: "none",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/cat.mp4",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
         text: "「[[新陳代謝]]」用をすませた老人が“城”へ戻ると、異変が起きていた。\n「[[震天駭地]]」\nそこに、見知らぬ男が寝ている。\n「おい……おい」\n老人は男を揺り起こした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200030.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
         text: "<SE 起きる>「ああ……？」\n若い男は目をあけた。その目には異様な光がある。\n「もあい……わしの……うちだ」\n「あん……？」\n男はぼんやりと老人を見た。\n妙に野生味のある、カミソリのような男だった。\n「もあい……ここは、わしの」\n「わかったよ、じいさん」\n男は軽く手を上げて、「わるかったよ、じいさん」\nむくりと身を起こすと、隅の方へ膝を立てて座った。\n「もあい……」\n老人はあくびを一つすると、背を向けて横になり目を閉じた。\n余計なことは訊かず、干渉はしない。それがホームレスのルールだった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200040.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
         text: "<SE タバコ>若い男は煙草を取り出して火をつけた。\n「——じいさん、吸うか？」\n老人は眠りこんだふりをした。\n「じいさん……」\n深く煙を吸い込んでから、男は思いもよらぬことをいった。\n「俺……ここに住んで、いいかな」\nほとんど聞きとれぬほどの声だった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200050.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
         text: "「なあ、じいさん、泊めてもらいたいんだよ……」\n「……」\n「俺行くとこがなくてさ……頼むよ」\n「もあい。ウソだ」\n老人は男に背を向けたままいった。\n「[[辺幅修飾]]。おまえはウソをいっている」\n老人にはたちどころに人の嘘を見抜く眼力があった。\n「ほんとうだよ、じいさん」\n男はもそもそと老人を見ずにいった。\n「ほんとうは俺、この国の人間じゃないんだ……今は、その」\n「もあい」\n老人はむくりと起き上がった。「帰れ」\nこの男にはなぜか軍隊のにおいがする。\n「……じいさん」\n男は一瞬、悲しげな目をした。\n「じいさん……」\nまるで父親にでも甘える口調だ。\n「だめかな、どうしても……じいさん、俺は」\n「帰れ」\n<SE 寝返り>老人は再びごろりと背を向けた。\n「[[独立独歩]]。カラスでもねぐらは自分でさがす」\n「……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200060.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM04:00 - 宮下公園（見知らぬ男との遭遇）",
         text: "<SE 起きる>男は黙って立ち上がると、<SE 足でタバコを消す>煙草を靴でもみ消した。\n「また来るよ、じいさん……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200070.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
+        bgmCrossfade: true
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",

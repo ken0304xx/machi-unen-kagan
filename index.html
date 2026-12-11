@@ -332,6 +332,7 @@
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player" loop></audio>
+            <audio id="bgm-player-next" loop></audio>
 
             <div id="app">
                 <div id="text-screen">
@@ -360,6 +361,97 @@
         const isSoundOn = true;
         let currentBgmSrc = "";
 
+        // SCENARIO未指定時のデフォルトBGMオプション
+        const DEFAULT_BGM_OPTIONS = {
+            enabled: true,         // 曲切り替え時のクロスフェード有効化
+            durationMs: 600,       // クロスフェード時間（ms）
+            seamlessLoop: true,    // ループ終端手前巻き戻しによる途切れ防止
+            loopLeadSec: 0.12      // 終了何秒前に先頭（0秒）へ戻すか
+        };
+        let activeBgmOptions = Object.assign({}, DEFAULT_BGM_OPTIONS);
+
+        function resolveSceneBgmOptions(scene, overrideOptions = null) {
+            const resolved = Object.assign({}, DEFAULT_BGM_OPTIONS);
+            if (scene && typeof scene === "object") {
+                const rawObj = scene.bgmOptions || scene.bgmOption;
+                if (rawObj && typeof rawObj === "object") {
+                    if (typeof rawObj.enabled === "boolean") resolved.enabled = rawObj.enabled;
+                    if (typeof rawObj.crossfade === "boolean") resolved.enabled = rawObj.crossfade;
+                    if (typeof rawObj.durationMs === "number" && Number.isFinite(rawObj.durationMs) && rawObj.durationMs >= 0) {
+                        resolved.durationMs = rawObj.durationMs;
+                    }
+                    if (typeof rawObj.seamlessLoop === "boolean") resolved.seamlessLoop = rawObj.seamlessLoop;
+                    if (typeof rawObj.loopLeadSec === "number" && Number.isFinite(rawObj.loopLeadSec) && rawObj.loopLeadSec >= 0) {
+                        resolved.loopLeadSec = rawObj.loopLeadSec;
+                    }
+                }
+                if (typeof scene.bgmCrossfade === "boolean") resolved.enabled = scene.bgmCrossfade;
+                if (typeof scene.bgmFadeMs === "number" && Number.isFinite(scene.bgmFadeMs) && scene.bgmFadeMs >= 0) {
+                    resolved.durationMs = scene.bgmFadeMs;
+                }
+                if (typeof scene.bgmSeamlessLoop === "boolean") resolved.seamlessLoop = scene.bgmSeamlessLoop;
+                if (typeof scene.bgmLoopLeadSec === "number" && Number.isFinite(scene.bgmLoopLeadSec) && scene.bgmLoopLeadSec >= 0) {
+                    resolved.loopLeadSec = scene.bgmLoopLeadSec;
+                }
+            }
+            if (overrideOptions && typeof overrideOptions === "object") {
+                if (typeof overrideOptions.enabled === "boolean") resolved.enabled = overrideOptions.enabled;
+                if (typeof overrideOptions.crossfade === "boolean") resolved.enabled = overrideOptions.crossfade;
+                if (typeof overrideOptions.durationMs === "number" && Number.isFinite(overrideOptions.durationMs) && overrideOptions.durationMs >= 0) {
+                    resolved.durationMs = overrideOptions.durationMs;
+                }
+                if (typeof overrideOptions.seamlessLoop === "boolean") resolved.seamlessLoop = overrideOptions.seamlessLoop;
+                if (typeof overrideOptions.loopLeadSec === "number" && Number.isFinite(overrideOptions.loopLeadSec) && overrideOptions.loopLeadSec >= 0) {
+                    resolved.loopLeadSec = overrideOptions.loopLeadSec;
+                }
+            }
+            return resolved;
+        }
+
+        function parseBgmTagSpec(rawSpec) {
+            const trimmed = String(rawSpec || "").trim();
+            if (!trimmed) return { name: "", options: null };
+
+            const tokens = trimmed.split(/\s+/);
+            const nameParts = [];
+            const options = {};
+            let hasOption = false;
+
+            for (const token of tokens) {
+                const kv = token.match(/^(enabled|crossfade|durationMs|seamlessLoop|loopLeadSec)=(.+)$/i);
+                if (!kv) {
+                    nameParts.push(token);
+                    continue;
+                }
+                const key = kv[1].toLowerCase();
+                const val = kv[2].trim();
+                if (key === "enabled" || key === "crossfade") {
+                    options.enabled = val === "true" || val === "1";
+                    hasOption = true;
+                } else if (key === "durationms") {
+                    const num = parseDurationToMs(val, NaN);
+                    if (!Number.isNaN(num)) {
+                        options.durationMs = num;
+                        hasOption = true;
+                    }
+                } else if (key === "seamlessloop") {
+                    options.seamlessLoop = val === "true" || val === "1";
+                    hasOption = true;
+                } else if (key === "loopleadsec") {
+                    const sec = parseFloat(val);
+                    if (Number.isFinite(sec) && sec >= 0) {
+                        options.loopLeadSec = sec;
+                        hasOption = true;
+                    }
+                }
+            }
+
+            return {
+                name: nameParts.join(" ").trim(),
+                options: hasOption ? options : null
+            };
+        }
+
         let lastBgType = "";
         let lastBgValue = "";
         let lastUseMovieAudio = false;
@@ -382,9 +474,40 @@
             }
             bgVideo.pause();
         });
+
         const bgmPlayer = document.getElementById("bgm-player");
-        bgmPlayer.loop = true;
-        bgmPlayer.volume = 1.0;
+        const bgmPlayerNext = document.getElementById("bgm-player-next");
+        let activeBgmEl = bgmPlayer;
+        let standbyBgmEl = bgmPlayerNext;
+
+        function configureBgmAudioElement(audioEl) {
+            if (!audioEl) return;
+            audioEl.loop = !activeBgmOptions.seamlessLoop;
+            audioEl.volume = 1.0;
+
+            audioEl.addEventListener("timeupdate", () => {
+                if (!activeBgmOptions.seamlessLoop) return;
+                if (audioEl !== activeBgmEl || audioEl.paused) return;
+                const dur = audioEl.duration;
+                if (!Number.isFinite(dur) || dur <= activeBgmOptions.loopLeadSec + 0.05) return;
+
+                if (dur - audioEl.currentTime <= activeBgmOptions.loopLeadSec) {
+                    audioEl.currentTime = 0;
+                    if (audioEl.paused) {
+                        audioEl.play().catch(() => {});
+                    }
+                }
+            });
+
+            audioEl.addEventListener("ended", () => {
+                if (audioEl !== activeBgmEl || !currentBgmSrc || !isSoundOn) return;
+                audioEl.currentTime = 0;
+                audioEl.play().catch(() => {});
+            });
+        }
+
+        configureBgmAudioElement(bgmPlayer);
+        configureBgmAudioElement(bgmPlayerNext);
 
         const appEl = document.getElementById("app");
         const textScreenEl = document.getElementById("text-screen");
@@ -898,7 +1021,6 @@
             return tipsModalEl.style.display === "flex";
         }
 
-        const BGM_FADE_OUT_MS = 600;
         const BGM_FADE_STEP_MS = 30;
         let bgmFadeTimer = null;
         let pendingBgmTransitionId = 0;
@@ -910,47 +1032,93 @@
             }
         }
 
+        function stopStandbyBgm() {
+            standbyBgmEl.pause();
+            standbyBgmEl.removeAttribute("src");
+            standbyBgmEl.volume = 0;
+        }
+
         function startNewBgmImmediate(targetSrc, transitionId) {
             if (!isSoundOn) return;
             if (transitionId !== pendingBgmTransitionId) return;
 
+            stopStandbyBgm();
             currentBgmSrc = targetSrc;
-            bgmPlayer.pause();
-            bgmPlayer.loop = true;
-            bgmPlayer.src = currentBgmSrc;
-            bgmPlayer.currentTime = 0;
-            bgmPlayer.volume = 1.0;
-            bgmPlayer.play().catch(() => {});
+            activeBgmEl.pause();
+            activeBgmEl.loop = !activeBgmOptions.seamlessLoop;
+            activeBgmEl.src = currentBgmSrc;
+            activeBgmEl.currentTime = 0;
+            activeBgmEl.volume = 1.0;
+            activeBgmEl.play().catch(() => {});
         }
 
         function stopBgmImmediate(transitionId) {
             if (transitionId !== pendingBgmTransitionId) return;
             currentBgmSrc = "";
-            bgmPlayer.pause();
-            bgmPlayer.removeAttribute("src");
-            bgmPlayer.volume = 1.0;
+            activeBgmEl.pause();
+            activeBgmEl.removeAttribute("src");
+            activeBgmEl.volume = 1.0;
+            stopStandbyBgm();
         }
 
-        function fadeOutAndSwitchBgm(targetSrc) {
+        function crossfadeBgm(targetSrc, options = activeBgmOptions) {
             const transitionId = ++pendingBgmTransitionId;
             clearBgmFadeTimer();
 
+            const prevPlayer = activeBgmEl;
+            const nextPlayer = standbyBgmEl;
             const canFadeCurrent =
                 currentBgmSrc !== "" &&
-                !bgmPlayer.paused &&
-                bgmPlayer.volume > 0.01;
+                !prevPlayer.paused &&
+                prevPlayer.volume > 0.01;
 
-            if (!canFadeCurrent) {
-                if (!targetSrc) {
+            if (!targetSrc) {
+                if (!options.enabled || !canFadeCurrent || options.durationMs <= 0) {
                     stopBgmImmediate(transitionId);
-                } else {
-                    startNewBgmImmediate(targetSrc, transitionId);
+                    return;
                 }
+                const startVol = prevPlayer.volume;
+                const fadeMs = Math.max(50, options.durationMs);
+                const totalSteps = Math.max(1, Math.round(fadeMs / BGM_FADE_STEP_MS));
+                let step = 0;
+                currentBgmSrc = "";
+
+                bgmFadeTimer = setInterval(() => {
+                    if (transitionId !== pendingBgmTransitionId) {
+                        clearBgmFadeTimer();
+                        return;
+                    }
+                    step++;
+                    prevPlayer.volume = Math.max(0, startVol * (1 - step / totalSteps));
+                    if (step >= totalSteps) {
+                        clearBgmFadeTimer();
+                        prevPlayer.pause();
+                        prevPlayer.removeAttribute("src");
+                        prevPlayer.volume = 1.0;
+                    }
+                }, BGM_FADE_STEP_MS);
                 return;
             }
 
-            const startVolume = bgmPlayer.volume;
-            const totalSteps = Math.max(1, Math.round(BGM_FADE_OUT_MS / BGM_FADE_STEP_MS));
+            if (!options.enabled || !canFadeCurrent || options.durationMs <= 0) {
+                startNewBgmImmediate(targetSrc, transitionId);
+                return;
+            }
+
+            currentBgmSrc = targetSrc;
+            nextPlayer.pause();
+            nextPlayer.loop = !options.seamlessLoop;
+            nextPlayer.src = targetSrc;
+            nextPlayer.currentTime = 0;
+            nextPlayer.volume = 0;
+            nextPlayer.play().catch(() => {});
+
+            activeBgmEl = nextPlayer;
+            standbyBgmEl = prevPlayer;
+
+            const prevStartVol = prevPlayer.volume;
+            const fadeMs = Math.max(50, options.durationMs);
+            const totalSteps = Math.max(1, Math.round(fadeMs / BGM_FADE_STEP_MS));
             let step = 0;
 
             bgmFadeTimer = setInterval(() => {
@@ -959,26 +1127,29 @@
                     return;
                 }
                 step++;
-                const ratio = Math.max(0, 1 - step / totalSteps);
-                bgmPlayer.volume = startVolume * ratio;
+                const progress = Math.min(1, step / totalSteps);
+                prevPlayer.volume = Math.max(0, prevStartVol * (1 - progress));
+                nextPlayer.volume = Math.min(1, progress);
 
                 if (step >= totalSteps) {
                     clearBgmFadeTimer();
-                    if (!targetSrc) {
-                        stopBgmImmediate(transitionId);
-                    } else {
-                        startNewBgmImmediate(targetSrc, transitionId);
-                    }
+                    prevPlayer.pause();
+                    prevPlayer.removeAttribute("src");
+                    prevPlayer.volume = 1.0;
+                    nextPlayer.volume = 1.0;
                 }
             }, BGM_FADE_STEP_MS);
         }
 
-        function setBgmSource(targetSrc, { forceRestart = false } = {}) {
+        function setBgmSource(targetSrc, { forceRestart = false, options = null } = {}) {
             if (!isSoundOn) return;
+            const effectiveOptions = options || activeBgmOptions;
+            activeBgmOptions = effectiveOptions;
+            activeBgmEl.loop = !effectiveOptions.seamlessLoop;
 
             if (!targetSrc) {
-                if (currentBgmSrc !== "" || !bgmPlayer.paused) {
-                    fadeOutAndSwitchBgm("");
+                if (currentBgmSrc !== "" || !activeBgmEl.paused) {
+                    crossfadeBgm("", effectiveOptions);
                 } else {
                     pendingBgmTransitionId++;
                     clearBgmFadeTimer();
@@ -991,7 +1162,8 @@
                 if (bgmFadeTimer !== null) {
                     pendingBgmTransitionId++;
                     clearBgmFadeTimer();
-                    bgmPlayer.volume = 1.0;
+                    activeBgmEl.volume = 1.0;
+                    stopStandbyBgm();
                 }
                 ensureBgmPlaying();
                 return;
@@ -1004,16 +1176,16 @@
                 return;
             }
 
-            fadeOutAndSwitchBgm(targetSrc);
+            crossfadeBgm(targetSrc, effectiveOptions);
         }
 
         function ensureBgmPlaying() {
             if (!isSoundOn || !currentBgmSrc) return;
             if (bgmFadeTimer === null) {
-                bgmPlayer.volume = 1.0;
+                activeBgmEl.volume = 1.0;
             }
-            if (bgmPlayer.paused) {
-                bgmPlayer.play().catch(() => {});
+            if (activeBgmEl.paused) {
+                activeBgmEl.play().catch(() => {});
             }
         }
 
@@ -1024,46 +1196,33 @@
             }
         }
 
-        const activeSeBySrc = new Map();
-
         function playSe(seName) {
             if (!isSoundOn || !seName) return;
             const dict = getDictValue("SE_DICT") || {};
             const src = dict[seName] || seName;
             if (!src) return;
 
-            const existing = activeSeBySrc.get(src);
-            if (existing && existing.ended) {
-                existing.currentTime = 0;
-                existing.volume = 1.0;
-                existing.play().catch(() => {});
-                return;
-            }
-
             const seAudio = new Audio(src);
             seAudio.loop = false;
             seAudio.volume = 1.0;
-            activeSeBySrc.set(src, seAudio);
-            seAudio.addEventListener("ended", () => {
-                seAudio.currentTime = 0;
-            });
             seAudio.play().catch(() => {});
         }
 
-        function applyBgmTag(bgmName) {
+        function applyBgmTag(rawBgmSpec, scene = null) {
             if (!isSoundOn) return;
-            const trimmed = (bgmName || "").trim();
+            const parsed = parseBgmTagSpec(rawBgmSpec);
+            const sceneOptions = resolveSceneBgmOptions(scene, parsed.options);
 
-            if (!trimmed) {
-                setBgmSource("", { forceRestart: true });
+            if (!parsed.name) {
+                setBgmSource("", { forceRestart: true, options: sceneOptions });
                 return;
             }
 
             const dict = getDictValue("BGM_DICT") || {};
-            const src = dict[trimmed] || trimmed;
+            const src = dict[parsed.name] || parsed.name;
             if (!src) return;
 
-            setBgmSource(src, { forceRestart: true });
+            setBgmSource(src, { forceRestart: true, options: sceneOptions });
         }
 
         const BG_VALUE_TAG_REGEX = /<bgValue(?:\s+([^>]*))?>/gi;
@@ -1229,9 +1388,7 @@
                     }
                 } else if (/^bgm\b/i.test(inner)) {
                     const name = inner.replace(/^bgm\s*/i, "").trim();
-                    if (name) {
-                        tags.push({ type: "bgm", name });
-                    }
+                    tags.push({ type: "bgm", name });
                 }
             }
             return tags;
@@ -1252,7 +1409,7 @@
                 if (tag.type === "se") {
                     playSe(tag.name);
                 } else if (tag.type === "bgm" && allowBgm) {
-                    applyBgmTag(tag.name);
+                    applyBgmTag(tag.name, scene);
                 }
             });
 
@@ -1552,16 +1709,21 @@
                 }
             }
 
+            const sceneBgmOptions = resolveSceneBgmOptions(scene);
             const targetBgm = useMovieAudio ? "" : (scene.bgm || "");
             if (restoreSceneBgm) {
                 if (targetBgm !== currentBgmSrc) {
-                    setBgmSource(targetBgm, { forceRestart: true });
+                    setBgmSource(targetBgm, { forceRestart: true, options: sceneBgmOptions });
                 } else if (currentBgmSrc) {
+                    activeBgmOptions = sceneBgmOptions;
+                    activeBgmEl.loop = !sceneBgmOptions.seamlessLoop;
                     ensureBgmPlaying();
                 }
             } else if (targetBgm !== currentBgmSrc) {
-                setBgmSource(targetBgm, { forceRestart: false });
+                setBgmSource(targetBgm, { forceRestart: false, options: sceneBgmOptions });
             } else if (currentBgmSrc) {
+                activeBgmOptions = sceneBgmOptions;
+                activeBgmEl.loop = !sceneBgmOptions.seamlessLoop;
                 ensureBgmPlaying();
             }
         }
@@ -1897,30 +2059,31 @@
             const s2 = getGlobalScenario2();
 
             if (isPage2) {
-                if (!Array.isArray(window.SCENARIO) && Array.isArray(s2)) {
+                if (Array.isArray(s2)) {
+                    window.SCENARIO = s2;
+                } else if (!Array.isArray(window.SCENARIO) && Array.isArray(s1)) {
+                    window.SCENARIO = s1;
+                }
+            } else {
+                if (Array.isArray(s1) && Array.isArray(s2)) {
+                    window.SCENARIO = [...s1, ...s2];
+                } else if (Array.isArray(s1)) {
+                    window.SCENARIO = s1;
+                } else if (Array.isArray(s2)) {
                     window.SCENARIO = s2;
                 }
-                for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
-                    const extra = getDictValue(key + "2");
-                    if (!getDictValue(key) && extra && typeof extra === "object") {
-                        window[key] = extra;
-                    }
-                }
-                return;
-            }
-
-            if (Array.isArray(s1) && Array.isArray(s2)) {
-                window.SCENARIO = [...s1, ...s2];
-            } else if (Array.isArray(s1)) {
-                window.SCENARIO = s1;
-            } else if (Array.isArray(s2)) {
-                window.SCENARIO = s2;
             }
 
             for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
                 const base = getDictValue(key);
                 const extra = getDictValue(key + "2");
-                if (base && typeof base === "object") {
+                if (isPage2) {
+                    window[key] = Object.assign(
+                        {},
+                        base && typeof base === "object" ? base : {},
+                        extra && typeof extra === "object" ? extra : {}
+                    );
+                } else if (base && typeof base === "object") {
                     window[key] = extra && typeof extra === "object" ? Object.assign({}, base, extra) : base;
                 } else if (extra && typeof extra === "object") {
                     window[key] = extra;
@@ -1932,7 +2095,7 @@
             try {
                 if (!isScenarioInitialized) {
                     const isPage2 = new URLSearchParams(location.search).get("page") === "2";
-                    const targets = isPage2 ? ["./scenario2.js"] : ["./scenario.js", "./scenario2.js"];
+                    const targets = ["./scenario.js", "./scenario2.js"];
                     const results = {};
                     for (const file of targets) {
                         results[file] = await loadScriptSequential(file);
