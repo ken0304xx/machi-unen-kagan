@@ -440,7 +440,7 @@ const SCENARIO2 = [
         text: "AM10:00 代々木公園周辺\n\n昨日と同じ時間、老人は同じベンチに座った。\n幾分昨日よりも品格がある。\n身なりも昨日よりは小ざっぱりしている。\n「天気晴朗」\n老人は昨日と同じ台詞をいった。\nそうすれば、昨日と同じことが起こりそうな気がした。\n「[[天空海闊]]」老人は少年のように待つことにした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201010.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/birds_chirping.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/birds_chirping.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",
@@ -489,7 +489,7 @@ const SCENARIO2 = [
         text: "「え？……あら、まあ、もうお帰りに？」\n婦人は淋しそうな顔をした。\n「はは、あなたのお話は明日伺うことにしましょう。今日のところは、これで」\n長居してはボロが出る。楽しみは少しづつ味わった方がいい。\n老人は代々木公園をあとにした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201080.jpg",
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/birds_chirping.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/birds_chirping.mp3"
     },
     {
         chapter: "PM02:30 - 道玄坂（若者とオカマ）",
