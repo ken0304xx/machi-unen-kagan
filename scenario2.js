@@ -489,7 +489,7 @@ const SCENARIO2 = [
         text: "「え？……あら、まあ、もうお帰りに？」\n婦人は淋しそうな顔をした。\n「はは、あなたのお話は明日伺うことにしましょう。今日のところは、これで」\n長居してはボロが出る。楽しみは少しづつ味わった方がいい。\n老人は代々木公園をあとにした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201080.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/birds_chirping.mp3"
     },
     {
         chapter: "PM02:30 - 道玄坂（若者とオカマ）",
