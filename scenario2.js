@@ -451,7 +451,7 @@ const SCENARIO2 = [
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",
-        text: "若者と老紳士はやがて立ち上がった。\n二人は肩を並べて歩く。\n「あれが、もみの木。隣が、椎の木。次が、欅」\n老紳士が木々の名を教えている。植物学者と学生だろうか。\n「[[教学相長]]。学生はイイ」",
+        text: "<SE 起きる>若者と老紳士はやがて立ち上がった。\n<SE 足跡>二人は肩を並べて歩く。\n「あれが、もみの木。隣が、椎の木。次が、欅」\n老紳士が木々の名を教えている。植物学者と学生だろうか。\n「[[教学相長]]。学生はイイ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201030.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
