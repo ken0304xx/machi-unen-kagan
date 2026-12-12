@@ -873,7 +873,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203240.jpg",
         rain: "normal", // または { count: 220, angle: 18, minSpeed: 700, maxSpeed: 1300 },
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/rain.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/rain.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸（携帯電話のブラフとどしゃ降り）",
@@ -881,7 +881,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203250.jpg",
         rain: "normal", // または { count: 220, angle: 18, minSpeed: 700, maxSpeed: 1300 },
-        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/rain.mp3"
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/rain.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸（携帯電話のブラフとどしゃ降り）",
