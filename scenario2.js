@@ -903,126 +903,133 @@ const SCENARIO2 = [
         text: "「閣下はこのころから、十年前に引退されるまで、計18回もの収賄容疑をかけられています」\n「[[清廉潔白]]。18回も容疑をかけられたということは、即ち18回も容疑が晴れたということだ」老人は胸を張った。「ワシは無罪だ。それが証拠に、見た通り、金が無い。政界引退以来は年金で食っておる」\n「汚職はしていなかった、とおっしゃるのですね」\n「[[天地神明]]。先日もギネスブックが取材に来た。容疑18件、18回無罪になった男とな」\n「噂では、80億円相当の金塊を隠し持っておられるとか？」\n「ぶは、ぶは、ぶは」老人は大口をあけてワニ笑いをした。\n「[[笑止千万]]。[[綱紀粛正]]。あったらここへ出してみろ」\n「無いのですか」\n「[[門前雀羅]]。客人、これは、恥だ」\n「はあ」\n「[[老当益壮]]。老いたりとはいえ、この海塚正治郎。政治家生活五十余年、二度までも大臣をやった男だ」\n「よっく承知しております」\n\n「それが、いまでは訪ねる者とてない。なぜか、わかるか？」\n「さあ？」\n「[[勢利之交]]。ワシに利用価値がなくなったからだ。もしもそんな金塊があるのなら、あのハイエナやクソバエどもは、今でもわんさとたかって来ておるはずだ」\n「つまり、金塊など、お持ちではないと？」\n「[[事実無根]]」老人は恬淡として笑った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203280.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「あ、そうですか。では、もし金塊が出て来ちゃったら？」\n「ばふ、ばふ、ばふ」老人は久しぶりに心の底から笑った。「地検特捜部が幾度となく調査済みだ。何も出ん。[[青天白日]]。無欲無私。これは真実だ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203290.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「ところで閣下」若者は急に話題を変えた。\n「やわらかい蒲団とかたい蒲団、どちらがお好みですか？」\n「ぼふ」老人は思わずムセた。\n「[[常住座臥]]。見てわからんか。ワシは何十年来これに寝ておる」\n「なるほど。立派なお蒲団でございます」\n若者は突然ダッシュした。\n「わッ。何をする?!」\n若者は一番下の敷布団に手をかけると、思いきり引っ繰り返した。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203280.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「わあッ」すってん、ころりん。\n老人は五枚重ねの絹蒲団ごともんどりうった。\n「ぶ、[[無礼千万]]。天地無用」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203300.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "蒲団の下から、白いシーツに覆われた健康マットが現われた。\n「エイ！」若者はシーツをひっぺがした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203310.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「これは何です」\n80億円分の金塊が、びっしりと敷きつめられ、それへ白いシーツをかぶせて健康マットにしてあった。\n「百思不解。どういうことだ？」\n老人は政界馴れしたシラの切り方をした。「[[跳梁跋扈]]。[[魑魅魍魎]]。ワシらはタヌキかキツネに化かされておるぞ」\n「いいえ、タヌキかキツネではなく、ワニです」若者はコンコンと金塊を叩いた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203320.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「80億円分の金塊。ワニ治郎さん、動かぬ証拠です」\n「[[奇々怪々]]」老人は首をひねった。「スパイだ。いつの間にかワシらはハメられておるぞ」\n「見えすいたウソはヤメて下さい」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203330.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「[[富貴浮雲]]。ミケランジェロはどこへ行った？」\n老人は突然四つん這いになった。\n「ダ・ビンチが来てから、ミケランジェロはマルコ・ポーロにホレた気がする」\n「な……何をいってるんです？」思わず若者は腰を浮かせた。\n「マリリン・モンローはゴッホとミレーヌ・ドモンジョに弱い」\n「ワニ治郎さん、見え透いたゴマカシはヤメて下さい！」\n「ふうむ、[[諸行無常]]……」老人はしょんぼりと座り込んだ。\n「では商談に入らせていただきます」若者は無視することにした。\n「500万円。というところでいかがでしょう？」\n「おお、ミケランジェロ！」老人は飛び上がった。\n「ワニさん、怒りますよ。マジメに聞いて下さい」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203340.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「ちがう。ミケランジェロだ」白くてかわいいチンチラが現れた。\n「あ……ネコだったんですか？」\n「おお、ミケランジェロ、ミケランジェロ！」\n老人は抱き上げて頬ずりした。「どこへ行っていた。うん？ ミケランジェロ、パパちゃんを置いてどこへ行っていた？」\n白ネコは媚びるように、甘えて鳴いた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203350.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
         text: "「話を戻します。500万円でいかがでしょう」\n「おお、ヨシヨシ……ミケランジェロ、チョッチョリーナとソクラテスはどうした？」\n「ワニさん、ネコの話は終りました。もう商談に入っています」\n若者は強引に話を進めた。「口止め料500万円。応じなければ公表します。80億円相当の、金塊マット」\n「[[沈思黙考]]。待ットくれ」\n「シャレてる場合ではありません。マスコミにバラせばどうなりますか。新聞が来る。テレビが来る」\n「おお、[[風林火山]]」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203360.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「ケイサツも来れば、税務署も来ます。右翼も来れば、ヤクザも来る。市民団体、主婦の会、PTAに、[[キャベツ教]]……」\n「[[色即是空]]。やめてくれ。ワシは、そういうモノにイヤ気がさして、政界を去ったのだ」\n「では、500万円」若者は両手を差し出した。「それがイヤなら、100万円！」\n「[[波瀾万丈]]。下げるのか？」\n「あなたにとっては小銭のはずです。イマスグ、即金で下さい」\n「わはははは！」老人は突然目を丸くして、大声を上げた。「なんだフミヒロ、帰っていたのか!?」\n「何です。またネコですか。よして下さい」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203370.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「わはは、何をいってるんだフミヒロ」老人は白ネコを放り出して、若者の手を取った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203380.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「待っていたぞ。お前フランスからいつ帰ったんだ？」\n「ワ……ワニ治郎さん!?」\n「うんうん、フミヒロ、ジャンヌはどうした？ レオンやジョジョもみんな元気か？」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203390.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「ワニ治郎さん、シッカリして下さいッ！」\n若者はドナりつけた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203400.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「ひッ」\n老人は息を呑んで若者を見つめ、それから、両手をついた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203380.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
-        text: "「すまん……フミヒロ、父さんが悪かった」老人は若者に頭を下げた。\n「今さら三十年も前の話をいっても詮ないが、お前たちの結婚に反対したのは、フランスに行かせたくなかったからだ。決してジャンヌが気に食わなかったからじゃない。父さんは淋しかったんだよ」\nいつしか老人はすすり泣いていた。\n「か、海塚さん……」",
+        text: "「すまん……フミヒロ、父さんが悪かった」老人は若者に頭を下げた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203400.jpg",
         bgm: ""
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
+        text: "「今さら三十年も前の話をいっても詮ないが、お前たちの結婚に反対したのは、フランスに行かせたくなかったからだ。決してジャンヌが気に食わなかったからじゃない。父さんは淋しかったんだよ」\nいつしか老人はすすり泣いていた。\n「か、海塚さん……」",
+        bgType: "image",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203400.jpg",
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou_no_kokuhaku.mp3"
+    },
+    {
+        chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「フミヒロ……何度でも謝るから」\n老人は畳に額をこすりつけた。\n「そんな他人行儀な呼び方はせんで、お父さんと呼んでくれ」\n老人は若者の両手をとった。\n「フミヒロ、おまえが行ってしまってから、家の中はガタガタになった。フミヤスは政治に向かなかった。フミタケはあの通りのお調子者だ……誰一人、わしのあとを継いでくれる者はなかった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203410.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou_no_kokuhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "十年前には、母さんも死んだ」\n「……」\n「お前と仲直りしてくれと。それが母さんの最期の言葉だった。すぐフランスへ電報を打ったが、おまえの所在は掴めなかった」\n「……」\n「ワシははじめて一人になった。はじめて何のために生きて来たのかを考えてみた。そうしたら、すべてが虚しくなった……ワシは政治をやって来た。しかし、それは人のための政治ではなかった。ワシは金を動かして来た。しかし、それは人のための金ではなかった」\n老人は深い深い溜息をついた。\n「欲だ……すべては、わしの、欲と、我だった」\n「……」\n「ワシは我欲のためだけに生きて来たことがわかった。フミヒロ、結局ワシは、八十年を生きて、何一つ満足なことはできなかった」\n老人はポタポタと涙を落とした。\n「ワシを慕って来たようにみえた有象無象のバカどもは、どいつもこいつも、利益に群がるただのクソバエだったとわかった」\nミケランジェロは、片足を上げて毛づくろいをしている。\n「おまえ以外の子も、孫も、親族たちも、ただ財産目当てのハイエナにすぎなかった。それがわかって、ワシは政界を退いた」\n老人は肩を震わせた。そこには、さっきまでの喜々として子供のように雲と遊んでいたワニ翁の姿はなかった。\n「フミヒロ、おまえに会いたかったんだ……」\n「お父さん……！」\n若者は思わず呼んだ。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203420.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou_no_kokuhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
@@ -1036,14 +1043,14 @@ const SCENARIO2 = [
         text: "「フミヒロ?!……あはは、なあんだ」はじけるような笑顔で若者の右左へ目を走らせる。「ジャンヌ?!……レオン?!……ジョジョ?!……ははは。なあんだ、おまえたち、みんな来てくれていたのか!?」\n老人は、たちまち突然元気を取り戻して、ハイになった。\nミャーンときれいな声で鳴いて、ミケランジェロが大きく伸びをした。それからゆっくりと部屋を出て行く。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203390.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
         text: "「よしフミヒロくん、それじゃミーちゃんと一緒に、お散歩しよう」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203440.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（ゆすり交渉とフミヒロの告白）",
