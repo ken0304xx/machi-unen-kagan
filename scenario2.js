@@ -644,7 +644,7 @@ const SCENARIO2 = [
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203110.jpg",
         scroll: "none",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/mazui.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
@@ -896,7 +896,7 @@ const SCENARIO2 = [
         text: "「では閣下、お約束通り、商談に入らせていただきます」\n「[[傾蓋知己]]。早く済ませ」\n上機嫌の老人は、ヒラリと分厚い蒲団へ上って、あぐらをかいた。\n「はい。では早速」若者は進み出て、写真を見せた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203270.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/kyouhaku.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の大広間（80億円の金塊マット発覚）",
