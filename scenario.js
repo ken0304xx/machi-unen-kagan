@@ -12,8 +12,27 @@ const SE_DICT = {
     "足でタバコを消す": "./assets/sounds/effects/out_cigar.mp3",
     "猫の鳴き声": "./assets/sounds/effects/cat.mp3",
     "電話をかける音": "./assets/sounds/effects/pipopa.mp3",
-    "電話の呼び出し音": "./assets/sounds/effects/call.mp3"
+    "電話の呼び出し音": "./assets/sounds/effects/call.mp3",
+    "電話に出る": "./assets/sounds/effects/phone_answer.mp3",
 
+    "床を歩く音": "./assets/sounds/effects/footsteps.mp3",
+    "ふすまを開ける音": "./assets/sounds/effects/fusuma_open.mp3",    
+    "ワニの鳴き声": "./assets/sounds/effects/wani.mp3",
+    "布団をバサってやる音": "./assets/sounds/effects/futon_basa.mp3", 
+    "カチンコ": "./assets/sounds/effects/kachinko.mp3",
+    "車椅子の音": "./assets/sounds/effects/wheelchair.mp3",
+    "布団をひっぺがす": "./assets/sounds/effects/bedsheet.mp3",
+    "雲の変化": "./assets/sounds/effects/cloud_change.mp3",
+    "引き戸を開けて閉める": "./assets/sounds/effects/hikido_open_close.mp3",
+    "猫の鳴き声2": "./assets/sounds/effects/cat2.mp3",
+    "自転車のベルの音": "./assets/sounds/effects/bicycle_bell.mp3",
+    "写真を見せる音": "./assets/sounds/effects/show_photo.mp3",
+    "コンコン": "./assets/sounds/effects/knock.mp3",
+    "金": "./assets/sounds/effects/gold.mp3",
+
+    "引き出しを開ける音": "./assets/sounds/effects/drawer_open.mp3",
+    "着替えの音": "./assets/sounds/effects/clothing_change.mp3",
+    "座る音": "./assets/sounds/effects/sitting.mp3"
 };
 
 const BGM_DICT = {
