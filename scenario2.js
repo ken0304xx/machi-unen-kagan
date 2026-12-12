@@ -496,14 +496,14 @@ const SCENARIO2 = [
         text: "PM02:30 道玄坂周辺\n\n老人はぶらぶらと道元坂を上がった。\nそこでさっきの若者と出会った。\n代々木公園で妙な挨拶を交わしていたチンチコールの若者だ。若者は、[[妙なオカマ]]と連れ立っている。\n「♪ラララン、ランコ、ランコリン♪」\nオカマはスキップを踏んで、歌をうたっている。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203010.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "PM02:50 - 松濤（海塚邸の門前と不法侵入）",
         text: "PM02:50 松濤周辺\n老人は二人のあとをつける形になった。\nオカマと若者はある大きな屋敷の前で止まった。\nまるで時代劇にでも出て来そうな、屋根付きの門構えだ。\n表札には、\n「海塚」\nとだけ出ている。\nやがてオカマは帰って、若者一人が残った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203020.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "PM02:50 - 松濤（海塚邸の門前と不法侵入）",
@@ -669,105 +669,105 @@ const SCENARIO2 = [
         text: "「いやあ。ワシはワニではないよ」\n老人はクルリと車椅子を回した。\n「ひっ!?」\n若者はギョッと振り返った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203120.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（車椅子の老人と金曜日）",
         text: "「やあ。客人」\n老人は人なつっこく笑って見せた。\n「千客万来。よく来たな」\n「か……海塚さんデスカ?!」\nこの名で人が訪ねて来るのは、何年ぶりのことだろう。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203130.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（車椅子の老人と金曜日）",
         text: "「正真正銘。海塚正治郎である」\n老人は改まった。\n「こんなに良い名なのに、人はワニ治郎とか、ワニ翁とか呼ぶ」\n「若者よ。ところで、お主は誰だ？」\n「は……はじめまして。金曜日と申します」\n「うむ。金曜日君」\n「ハイ」\n「[[小人閑居]]。何の用だ？」\n「ハイ。閣下をユスりに参りました」\n閣下などという言葉がスラスラと出る若者は、ひどいお調子者か、それとも、とんでもないお人好しのどちらかにちがいない。\n「ばふ、ばふ、ばふ」\n老人はワニのように笑った。\n「[[前代未聞]]。[[夜郎自大]]。オヌシがワシをユスるというか」\n「ハイ。そのつもりで参りました」\n「[[猿猴取月]]。[[蟷螂之斧]]だな」\n「は？……えんこーしゅ……？」\n「えんこうしゅげつ。身のほど知らずという意味だ」\n「はあ……」\n「猿猴取月……サルが谷川に映った月をとろうとして、高い枝から何匹もつながってぶら下ったが、枝が折れて川へ落ちみんな溺れ死んだという喩えだ」\n「はあ……ぼくは、そのサルという訳で？」\n「川には、ワニが居るからな」\n老人は歯を見せて、ワニッと笑った。\n久しぶりの充実感だ。\n十年ほど前までは、老人はこの笑い方ひとつで、政界を牛耳って来たのだ。\n「閣下は、ずっとここにいらしたのですか？」\n「あム」\n老人は目を細めて天を仰いだ。\n「天高気清。[[雲烟縹渺]]」\n陽射しを浴びて、老人は深呼吸する。\n「[[青雲秋月]]。[[日々是好]]。常にワシは動物たちと遊んでおる」\n「は？……ああ……イマの、ワニと？」\n「何、ワニだと？ ワニなど何処におる？」\n「いえ、あの、イマの……ああ。アレはペットとしてお飼いに？」\n「おい、客人」\n老人は凄みをきかせた。\n「ワニというのはあだ名だ。飼ってなどおらん。貴様こそこの海塚を愚弄するか」\n老人は恫喝した。\n一瞬で国会中が震え上がるといわれた面構えだ。\n「イッ、イエッ……[[滅私奉公]]」\nあわてた若者は訳のわからないことを口走った。\n「た、ただ、動物サンたちが見えませんもので」\n「ばふ、ばふ、ばふ」\n老人は大きくワニ笑いをした。\n「[[則天去私]]。[[松風水月]]。[[観天望気]]……心構えなくしては、動物たちは見えんな、客人」\n若者はぽかんと口をあけた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203140.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「あの、閣下……」\n「あム？」\n「質問してもよろしいでしょうか？」\n「大安吉日」\n「その動物サンたちは、ドチラに？」老人はゆっくりと天を指さした。\n「[[敬天愛人]]。[[閑雲野鶴]]……去来自由は天に在りだ」\n「は……？」\n「わからんか、客人」\n「はあ……」\n「天」\n「はあ」\n「何がある」\n「は？」\n「天にだ。何がある？」\n「はい。えーっと……」\n若者はさかんに唇をナメた。\n「太陽、月、星、天の川……」\n「[[凡夫不運]]。それしか見えんか。天には、あまたの動物がおる」\n「あッ、わかった。星座……！」\n「愚者め。まっ昼間から、星が見えるか」\n「あっ」\n若者はトビ上がった。\n「すいません。雲です」\n「[[貧者一灯]]。あたりだ」\n老人は両手をいっぱいにひろげて、大空を抱いた。\n「石川啄木もいった。雲は天才である」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203150.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「はあ」若者は空を見上げた。\n雲はにわかにあわただしい動きを見せはじめる。\n「何だか、雨が降りそうですが」\n「[[浅学非才]]。このワシに向かって何をいうか。雨など降らん」\n「はあ」\n「[[臥薪嘗胆]]。政界引退後のこの十年、ワシは雲を友とし、師と仰いで来た。雲のキモチなら誰よりもわかる」\n「はあ。雨は、降りませんか」\n「降らん。雨とは、雲のオネショだ」\n「はあ……？」\n「[[孟母三遷]]。躾け次第でオムツはいらん」\n「はあ……そういうものです？」\nなんとなく落ち着きがない。若者は尻をモゾモゾと浮かせて、時間を気にした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203160.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「閣下、ところで、そろそろ商談に」\n「雲は友、雲は師、はたまた雲は天才だ」\n「はあ……」\n「変化自在。雲は自在に姿を変える。念を通じれば、馬にも、牛にもなる」\n「は」若者はまたぽかんと口をあけた。\nこの男はマヌケ面が得意のようだ。\n「然して、雲を自在詩人という。見るか？」\n返事も待たず、老人は天を睨みつけた。\n「何がいい？」\n「へ？」\n「お主の好きな、動物だ」\n「は……あの、ワニで」\n若者は咄嗟にゴマをすった。\n「ばふ、ばふ……こやつ、世辞をいう」\n老人は呼吸を整えた。\n「見ておれ。まず、ワニだ」\n「ハイ……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203150.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "ある雲をとらえ、老人はそれへ眼力を飛ばした。\n「それ。客人、ワニができるぞ」\n雲は動き、流れた。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203160.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "やがて、それは細長い形状となった。\n「ふう。どうだ？」\n老人は振り返った。\n「精神の集中度、気の入魂度、念の完成度……[[一意専心]]。[[三位一体]]。すべて揃わなくては、こうはいかん」\n「あの、閣下」\n「何だ」\n「あれが、ワニですか？」\n「一目瞭然。他の何に見えるか」\n「私には、ただ細長い雲のように見えますが……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203170.jpg 3.0s",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「[[言語道断]]」\n老人は若者を睨み据えた。\n「[[無知蒙昧]]。貴様はどこに目をつけておる。あれは、ワニだ」\n「前代未聞。[[空前絶後]]のバカめ」\n「すみません……どう見ても、ワニでした」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203140.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「[[紆余曲折]]。わかればよい」\n老人はワニっと笑った。\n「さあ、次は何をやる？」\n「えっ、まだやるんですか？」\n「キリンか、ゾウか。早くしろ」\n「ハイ、あの……では、キリンを」\n若者は無難な道を選んだ。「[[驚天動地]]。そこで待て」\n老人は別の雲へ眼力を飛ばした。\n「あムム……それ、あムム……客人、それ、キリンだ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203150.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「キリンというより、あれはヒラメですが」\n老人は深呼吸して、やり直した。\n「あム、あムム……それ、客人、今度こそキリンだ」\n雲はすぐには動かなかった。\n「ダメですね、閣下」\n「[[六根清浄]]」\n老人は立ち上がった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203180.jpg 3.0s",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「見ていなさい。これが真のキリンだというのを見せよう」\n老人は天と対話した。\n着物の裾をガニ股にひらき、妙な手つきで天へ眼力を飛ばす。\n「あムム、あム……」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203190.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "10分ほどすると、雲は見事に形を変えた。\n「あム、あム……あムム」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203180.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「どうだ。客人、クビが伸びたぞ」\n「はあ……でも。とてもキリンには見えませんが」\n「クビというより、長い鼻だ」\n「ところで客人、ものは相談だが」\n「はあ」\n「先に、ゾウ。ということにしては、もらえんか」\nひところは大与党の国会対策委員長として鳴らしたこともある、ウラ工作の手腕だ。\n「はあ。それは……ボクなら、別に」\n「あム。では……どうだ。それ、ゾウだ」\n「はあ」\n雲は見事にゾウになった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203200.jpg 3.0s",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「さて客人、次は何だ？」\n「えっ、まだやるんですか」\n「[[読書百遍]]。[[熟読玩味]]。人生至るところに青山有りだ」\n「ぼくは早く商談に入りたいのですが」\n「[[孟母断機]]。警察を呼ぶぞ」\n「えっ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203150.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
@@ -778,14 +778,14 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
-        text: "老人は、目にも止まぬ早業で、懐中から手品のように携帯電話を取り出すとプッシュボタンを押した。\n「これは警視総監のプライベート・ナンバーだ」\n「えっ」",
+        text: "<SE 電話をかける音>老人は、目にも止まぬ早業で、懐中から手品のように携帯電話を取り出すとプッシュボタンを押した。\n「これは警視総監のプライベート・ナンバーだ」\n「えっ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203210.jpg",
         bgm: ""
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
-        text: "",
+        text: "<SE 電話の呼び出し音>",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203215.jpg",
         bgm: ""

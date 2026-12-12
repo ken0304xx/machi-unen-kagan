@@ -10,6 +10,9 @@ const SE_DICT = {
     "寝返り": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/roll_over.mp3",
     "足でタバコを消す": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/out_cigar.mp3",
     "猫の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/cat.mp3",
+    "電話をかける音": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/pipopa.mp3",
+    "電話の呼び出し音": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/call.mp3"
+
 };
 
 const BGM_DICT = {
@@ -19,7 +22,9 @@ const BGM_DICT = {
     "鳥の鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/birds_chirping.mp3",
     "無言の圧力": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/mugon.mp3",
     "夜の公園": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
-    "七曜会": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
+    "七曜会": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3",
+    "ワニ次郎": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3",
+    "ワニ次郎の告白": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou_no_kokuhaku.mp3"
 };
 
 const TIPS_DICT = {
