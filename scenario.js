@@ -6,6 +6,7 @@ const SE_DICT = {
     "鳥の羽ばたく音": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/bird_wings.mp3",
     "カラスの鳴き声": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/crow.mp3",
     "起きる": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/wakeup.mp3",
+    "起きる2": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/wakeup2.mp3",
     "タバコ": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/cigar.mp3",
     "寝返り": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/roll_over.mp3",
     "足でタバコを消す": "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/effects/out_cigar.mp3",

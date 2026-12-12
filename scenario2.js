@@ -380,7 +380,7 @@ const TIPS_DICT2 = {
 const SCENARIO2 = [
     {
         chapter: "AM04:00 - 宮下公園（悪夢と黒ネコ）",
-        text: "AM04:00 宮下公園周辺\n\n<SE 起きる>「うわあ」\n老人はハネ起きた。\n死ぬところだった。\n全身がびっしょり汗をかいている。\n「もあい……また、夢か」\n――夢でよかった。\nこの六十年、いつもそう思う。\n老人は身を起こして、小用に立った。",
+        text: "AM04:00 宮下公園周辺\n\n<SE 起きる2>「うわあ」\n老人はハネ起きた。\n死ぬところだった。\n全身がびっしょり汗をかいている。\n「もあい……また、夢か」\n――夢でよかった。\nこの六十年、いつもそう思う。\n老人は身を起こして、小用に立った。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/200010.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/night_park.mp3",
