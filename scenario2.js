@@ -440,21 +440,21 @@ const SCENARIO2 = [
         text: "AM10:00 代々木公園周辺\n\n昨日と同じ時間、老人は同じベンチに座った。\n幾分昨日よりも品格がある。\n身なりも昨日よりは小ざっぱりしている。\n「天気晴朗」\n老人は昨日と同じ台詞をいった。\nそうすれば、昨日と同じことが起こりそうな気がした。\n「[[天空海闊]]」老人は少年のように待つことにした。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201010.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",
         text: "向こうのベンチでは、一人の[[老紳士]]がハトに豆をやっている。\nきっと同世代だろう。\n老紳士の物腰には、大正男のロマンがあった。\nそこへ若者がやって来た。\n「チンチコール」\n「チンチコール」\n顔見知りらしく、二人は何やらヒワイな挨拶を交わして座った。\nそれから仲良く並んでハトに餌をやっている。\n「もあい、親子には見えないが……」\n老人は自分の息子や娘たちのことを思った。\n――あんな風に仲良くしておけばよかった。",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201020.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（老紳士とチンチコールの若者）",
         text: "若者と老紳士はやがて立ち上がった。\n二人は肩を並べて歩く。\n「あれが、もみの木。隣が、椎の木。次が、欅」\n老紳士が木々の名を教えている。植物学者と学生だろうか。\n「[[教学相長]]。学生はイイ」",
         bgType: "image",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201030.jpg",
-        bgm: ""
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/7youkai.mp3"
     },
     {
         chapter: "AM10:00 - 代々木公園（貴婦人との再会・指切り）",
