@@ -1590,7 +1590,7 @@
             }
 
             const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
-            const targetBgm = useMovieAudio ? "" : (scene.bgm || "");
+            const targetBgm = scene.bgm || "";
             if (restoreSceneBgm) {
                 if (targetBgm !== currentBgmSrc) {
                     setBgmSource(targetBgm, { forceRestart: true, loopCrossfade });
