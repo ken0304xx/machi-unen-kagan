@@ -367,9 +367,11 @@
             stepMs: 30       // 音量フェードの更新間隔（ms）
         };
 
+        const BGM_STOP_FADE_MS = 350;
         let activeLoopCrossfadeEnabled = false;
         let isLoopCrossfading = false;
         let loopFadeTimer = null;
+        let bgmStopFadeTimer = null;
 
         function isSceneLoopCrossfadeEnabled(scene) {
             if (!scene || typeof scene !== "object") return false;
@@ -412,6 +414,13 @@
                 loopFadeTimer = null;
             }
             isLoopCrossfading = false;
+        }
+
+        function clearBgmStopFadeTimer() {
+            if (bgmStopFadeTimer !== null) {
+                clearInterval(bgmStopFadeTimer);
+                bgmStopFadeTimer = null;
+            }
         }
 
         function stopStandbyBgm() {
@@ -977,10 +986,28 @@
             bgVideo.style.display = "block";
         }
 
+        function getBackgroundImageCss(imageUrl) {
+            const isLocalPreview =
+                location.protocol === "file:" ||
+                ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname.toLowerCase());
+            const jpegPath = String(imageUrl || "").trim();
+            const match = isLocalPreview
+                ? jpegPath.match(/^(.*\/)jpg\/([^/?#]+)\.jpg([?#].*)?$/i)
+                : null;
+
+            if (!match) {
+                return `url('${jpegPath}')`;
+            }
+
+            const pngPath = `${match[1]}${match[2]}.png${match[3] || ""}`;
+            // Put the source PNG first; the generated JPEG remains as a fallback if no PNG exists.
+            return `url('${pngPath}'), url('${jpegPath}')`;
+        }
+
         function setBgContainerImageImmediate(imageUrl, scene = null) {
             const noScroll = isScrollDisabled(scene);
             bgContainer.style.background = noScroll ? "#050505" : "";
-            bgContainer.style.backgroundImage = `url('${imageUrl}')`;
+            bgContainer.style.backgroundImage = getBackgroundImageCss(imageUrl);
         }
 
         function showFatalError(message) {
@@ -1024,18 +1051,44 @@
             return tipsModalEl.style.display === "flex";
         }
 
+        function fadeOutAndStopBgm() {
+            clearLoopFadeTimer();
+            currentBgmSrc = "";
+            activeLoopCrossfadeEnabled = false;
+
+            const audioEl = activeBgmEl;
+            stopStandbyBgm();
+
+            if (audioEl.paused || audioEl.volume <= 0 || !audioEl.getAttribute("src")) {
+                audioEl.pause();
+                audioEl.removeAttribute("src");
+                audioEl.volume = 1.0;
+                return;
+            }
+
+            const startVolume = audioEl.volume;
+            const startTime = performance.now();
+            bgmStopFadeTimer = setInterval(() => {
+                const progress = Math.min(1, (performance.now() - startTime) / BGM_STOP_FADE_MS);
+                audioEl.volume = startVolume * (1 - progress);
+
+                if (progress >= 1) {
+                    clearBgmStopFadeTimer();
+                    audioEl.pause();
+                    audioEl.removeAttribute("src");
+                    audioEl.volume = 1.0;
+                }
+            }, 20);
+        }
+
         function setBgmSource(targetSrc, { forceRestart = false, loopCrossfade = activeLoopCrossfadeEnabled } = {}) {
             if (!isSoundOn) return;
+            clearBgmStopFadeTimer();
             activeLoopCrossfadeEnabled = Boolean(loopCrossfade);
             syncBgmLoopMode();
 
             if (!targetSrc) {
-                clearLoopFadeTimer();
-                currentBgmSrc = "";
-                activeBgmEl.pause();
-                activeBgmEl.removeAttribute("src");
-                activeBgmEl.volume = 1.0;
-                stopStandbyBgm();
+                fadeOutAndStopBgm();
                 return;
             }
 
@@ -1251,6 +1304,17 @@
             }
         }
 
+        function clearTriggeredBgmKeysFrom(pageIndex, fromChunkIndex = 0) {
+            for (let p = pageIndex; p < displayPages.length; p++) {
+                const page = displayPages[p];
+                if (!page) continue;
+                const startIdx = (p === pageIndex) ? fromChunkIndex : 0;
+                for (let c = startIdx; c < page.chunks.length; c++) {
+                    triggeredBgmChunkKeys.delete(`${p}:${c}`);
+                }
+            }
+        }
+
         function extractAudioTags(rawText) {
             const tags = [];
             if (!rawText) return tags;
@@ -1266,9 +1330,7 @@
                     }
                 } else if (/^bgm\b/i.test(inner)) {
                     const name = inner.replace(/^bgm\s*/i, "").trim();
-                    if (name) {
-                        tags.push({ type: "bgm", name });
-                    }
+                    tags.push({ type: "bgm", name });
                 }
             }
             return tags;
@@ -1515,7 +1577,7 @@
             bgContainer.style.opacity = "1";
         }
 
-        function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false } = {}) {
+        function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false, preserveSceneBgm = false } = {}) {
             if (!scene) {
                 rainController.stop();
                 return;
@@ -1589,6 +1651,8 @@
                 }
             }
 
+            if (preserveSceneBgm) return;
+
             const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
             const targetBgm = scene.bgm || "";
             if (restoreSceneBgm) {
@@ -1616,11 +1680,19 @@
 
             const page = displayPages[currentDisplayPageIndex];
             const scene = scenarioList[page.sceneIndex];
+            const isSameSceneContinuation =
+                !fromBack &&
+                pageIndex > 0 &&
+                displayPages[pageIndex - 1]?.sceneIndex === page.sceneIndex;
 
             visibleChunkCount = startAtFirstChunk ? 1 : page.chunks.length;
 
             renderCurrentChunks();
-            applySceneMedia(scene, { restoreSceneBgm: fromBack, forceApplyBg: fromBack });
+            applySceneMedia(scene, {
+                restoreSceneBgm: fromBack,
+                forceApplyBg: fromBack,
+                preserveSceneBgm: isSameSceneContinuation
+            });
 
             if (!fromBack) {
                 triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, {
@@ -1629,7 +1701,7 @@
                 });
             } else {
                 clearTriggeredBgKeysFrom(currentDisplayPageIndex, 0);
-                triggeredBgmChunkKeys.add(`${currentDisplayPageIndex}:0`);
+                clearTriggeredBgmKeysFrom(currentDisplayPageIndex, 0);
                 triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, {
                     allowBgm: false,
                     allowBg: false
@@ -1736,6 +1808,7 @@
             } else if (visibleChunkCount > 1) {
                 visibleChunkCount = 1;
                 clearTriggeredBgKeysFrom(currentDisplayPageIndex, 1);
+                clearTriggeredBgmKeysFrom(currentDisplayPageIndex, 1);
                 renderCurrentChunks();
                 const scene = scenarioList ? scenarioList[displayPages[currentDisplayPageIndex]?.sceneIndex] : null;
                 if (scene) {
@@ -1790,7 +1863,7 @@
 
         // 「進む」ボタン長押しによるSCENARIO単位の早送り制御
         const HOLD_DELAY_MS = 350;
-        const FAST_FORWARD_INTERVAL_MS = 160;
+        const FAST_FORWARD_INTERVAL_MS = 160 / 3;
         let holdStartTimer = null;
         let fastForwardTimer = null;
         let isFastForwarding = false;
