@@ -661,8 +661,8 @@ const SCENARIO2 = [
         bgType: "movie",
         scroll: "none",
         bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/movies/wani.mp4",
-        useMovieAudio: true,
-        bgm: "", // useMovieAudio: true のときは使われない（または空でOK）
+//        useMovieAudio: true,
+        bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/mazui.mp3"
     },
     {
         chapter: "PM03:00 - 海塚邸の庭（車椅子の老人と金曜日）",
