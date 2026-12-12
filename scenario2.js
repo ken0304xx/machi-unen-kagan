@@ -848,9 +848,9 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM03:00 - 海塚邸（携帯電話のブラフとどしゃ降り）",
-        text: "「ヨシ。客人、では続きだ。ゾウさんの次は、なあに？」\n「そッ、その前に閣下、遊んであげたら、ぼくの話も聞いてくれますね？」\n「あム。聞く」\n「ほんとうですよ、閣下。約束です」\n「うンうん。ゲンマン、ゲンマン」\nゲンマン……<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/201070.jpg>ああ。ふッと公園の貴婦人の姿がよぎる。\n<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203225.jpg>「さあて客人、何でもイイぞ。カバでも、ウサギでも、もちろんクジラも得意だ」\n「ハイ。では、クジラを」\n老人は三分でそれらしい雲を作った。\n「次は、カバで」\n五分で雲はかたちになった。\n「どうだ。カバそのものだ」",
+        text: "「ヨシ。客人、では続きだ。ゾウさんの次は、なあに？」\n「そッ、その前に閣下、遊んであげたら、ぼくの話も聞いてくれますね？」\n「あム。聞く」\n「ほんとうですよ、閣下。約束です」\n「うンうん。ゲンマン、ゲンマン」\nゲンマン……<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203225.jpg>ああ。ふッと公園の貴婦人の姿がよぎる。\n<bgValue https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203225.jpg>「さあて客人、何でもイイぞ。カバでも、ウサギでも、もちろんクジラも得意だ」\n「ハイ。では、クジラを」\n老人は三分でそれらしい雲を作った。\n「次は、カバで」\n五分で雲はかたちになった。\n「どうだ。カバそのものだ」",
         bgType: "image",
-        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203150.jpg",
+        bgValue: "https://ken0304xx.github.io/machi-unen-kagan/assets/images/jpg/203220.jpg",
         bgm: "https://ken0304xx.github.io/machi-unen-kagan/assets/sounds/bgm/wanijirou.mp3"
     },
     {
