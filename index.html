@@ -1159,11 +1159,17 @@
                 return;
             }
 
-            const dict = getDictValue("BGM_DICT") || {};
-            const src = dict[trimmed] || trimmed;
+            const src = getBgmSource(trimmed);
             if (!src) return;
 
             setBgmSource(src, { forceRestart: true, loopCrossfade });
+        }
+
+        function getBgmSource(bgmKey) {
+            const key = (bgmKey || "").trim();
+            if (!key) return "";
+            const dict = getDictValue("BGM_DICT") || {};
+            return dict[key] || key;
         }
 
         const BG_VALUE_TAG_REGEX = /<bgValue(?:\s+([^>]*))?>/gi;
@@ -1664,7 +1670,7 @@
             if (preserveSceneBgm) return;
 
             const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
-            const targetBgm = scene.bgm || "";
+            const targetBgm = getBgmSource(scene.bgm || "");
             if (restoreSceneBgm) {
                 if (targetBgm !== currentBgmSrc) {
                     setBgmSource(targetBgm, { forceRestart: true, loopCrossfade });

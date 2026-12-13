@@ -41,8 +41,17 @@ const BGM_DICT = {
     "無言の圧力": "./assets/sounds/bgm/mugon.mp3",
     "夜の公園": "./assets/sounds/bgm/night_park.mp3",
     "七曜会": "./assets/sounds/bgm/7youkai.mp3",
+    "武者震い": "./assets/sounds/bgm/musya_burui.mp3",
+    "まずい": "./assets/sounds/bgm/mazui.mp3",
+    "脅迫": "./assets/sounds/bgm/kyouhaku.mp3",
+    "さすらい警察": "./assets/sounds/bgm/sasurai_police.mp3",
     "ワニ次郎": "./assets/sounds/bgm/wanijirou.mp3",
-    "ワニ次郎の告白": "./assets/sounds/bgm/wanijirou_no_kokuhaku.mp3"
+    "ワニ次郎の告白": "./assets/sounds/bgm/wanijirou_no_kokuhaku.mp3",
+    "がんばれよしこ": "./assets/sounds/bgm/ganbare_yoshiko.mp3",
+    "鳥の鳴き声（環境音）": "./assets/sounds/effects/birds_chirping.mp3",
+    "電話の呼び出し音": "./assets/sounds/effects/call.mp3",
+    "足音": "./assets/sounds/effects/footsteps.mp3",
+    "雨音": "./assets/sounds/effects/rain.mp3"
 };
 
 const TIPS_DICT = {
@@ -80,7 +89,8 @@ const TIPS_DICT = {
     },
     "コンビニ": {
         title: "コンビニ",
-        body: "円山町『生活彩花』。本日より５日間、ぶっ通し耐久バイトの渡部英明がお客様をニコニコお迎えしている"
+        body: "円山町『生活彩花』。本日より５日間、ぶっ通し耐久バイトの渡部英明がお客様をニコニコお迎えしている",
+        imageUrl: "./assets/images/tips08.png"
     },
     "一攫千金": {
         title: "一攫千金（いっかくせんきん）",
@@ -138,11 +148,13 @@ const TIPS_DICT = {
     },
     "女": {
         title: "女",
-        body: "小糸亜弓。緑山学院高校の体育教師。独身。恋多き乙女……"
+        body: "小糸亜弓。緑山学院高校の体育教師。独身。恋多き乙女……",
+        imageUrl: "./assets/images/tips09.png"
     },
     "米軍かぶれの変人": {
         title: "米軍かぶれの変人",
-        body: "パトリック・ダンディ。年齢不詳の中年男。自称「アメリカ空軍パイロットで貴族」。うさんくさ～"
+        body: "パトリック・ダンディ。年齢不詳の中年男。自称「アメリカ空軍パイロットで貴族」。うさんくさ～",
+        imageUrl: "./assets/images/tips10.png"
     },
     "鬼畜米英": {
         title: "鬼畜米英（きちくべいえい）",
@@ -154,7 +166,8 @@ const TIPS_DICT = {
     },
     "観音": {
         title: "観音",
-        body: "ホームレス仲間その１。かつては役人だった"
+        body: "ホームレス仲間その１。かつては役人だった",
+        imageUrl: "./assets/images/tips11.png"
     },
     "杓子定規": {
         title: "杓子定規（しゃくしじょうぎ）",
@@ -196,14 +209,14 @@ const SCENARIO = [
         text: "10月11日\nAM10:00 代々木公園周辺\nこの街にも秋が訪れようとしている。\n「もあい……天気晴朗」\n老人は小さなあくびを一つもらした。\n十月の空は青く、風は軽かった。\n老人は代々木公園のベンチに寝そべって雲を見ている。\n着ているものは、よく洗濯されてはいるが、着古した長袖シャツに、ジャンパー、ジーパンと、デニムの三点セットだ。\n白くて柔らかな髪とヒゲが、老人のワニのような顔を、ふんわりと包んでいた。\n「[[白雲蒼狗]]」\n老人は地に墜ちた雲だった。\n「うムム、[[光陰流転]]」\n晩秋の青空を流れる雲脚は速い。\n「天上風速」\n老人はもっさりと起き上がった。\n「ふわ、もあああい……！」\n老人は存分に手足を伸ばして、大好きな大あくびをした。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100011.jpg", 
-        bgm: "./assets/sounds/bgm/hidamari.mp3" 
+        bgm: "陽だまり"
     },
     {
         chapter: "1日目 - 依頼",
         text: "「あの……」\nそのとき、緑の風が吹きぬけた。\n「お隣、よろしゅうございましょうか？」\n上品な声というものはあるものだ。\n育ちのよさそうな[[老貴婦人]]が、白い日傘をさして立っている。ベンチへ座って、読書をしたいということらしい。\n「さ、[[才子佳人]]……」\n老人は呻いた。\n美しく老いた文学少女というところか。小脇に数冊の本を抱えた老貴婦人は、はにかんだように会釈した。\n「あ……[[合縁奇縁]]」\n老人は礼儀正しく立ち上がった。\n「[[仙姿玉質]]。[[一期一会]]」",
         bgType: "image",
         bgValue: "./assets/images/jpg/100021.jpg",
-        bgm: "./assets/sounds/bgm/ichizu.mp3"
+        bgm: "一途な想い"
     },
     {
         chapter: "1日目 - タイトル",
@@ -212,14 +225,14 @@ const SCENARIO = [
         bgValue: "./assets/movies/title.mp4",
         bgFadeOut: true,
         scroll: "none",
-        bgm: "./assets/sounds/bgm/ichizu.mp3"
+        bgm: "一途な想い"
     }, 
     {
         chapter: "1日目 - 取引",
         text: "「あら。もうお帰りに……？」\n貴婦人はちょっとあわてた様子で、\n「申し訳ございません。なんですか、わたくしが追い立ててしまったようで」\n「[[雲烟過眼]]。お気遣いなく」\n老人はピンと背筋を伸ばした。\n落胆していても、大正男のダンディズムが匂う。\n「読書は、人を出会わせても、別れさせることはありません」\n<SE 足跡>一礼して、老人は貴婦人に背を向けた。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100031.jpg",
-        bgm: "./assets/sounds/effects/birds_chirping.mp3"
+        bgm: "鳥の鳴き声（環境音）"
     },
     {
         chapter: "1日目 - 違和感",
@@ -240,7 +253,7 @@ const SCENARIO = [
         text: "AM11:10 宮下公園付近\n老人は宮下公園のガード下まで来た。\nここには彼らの「城」があった。材質は素朴、見てくれも悪いが、中へ入ればなかなかゴージャスな生活空間だ。\n「おう、伍長」\n「早かったな、今日は」\n集まっていた仲間たちが声をかける。\n「もあい……」\n「[[入郷従郷]]」だ。ここではいつも間のびした口調になる。\n「みんな、取れ」老人は仲間に弁当を分け与えた。\n「悪いな、伍長」\n「もあい……食え。コンビニ弁当は、ここのがうまい」\n他のコンビニ弁当と大きくちがうのは当たり前だ。\nあそこのコンビニチェーンの本社食糧部料理顧問には、最近になって、元クインズホテルのシェフ大道寺謙三がついた。\n老人は若いころの彼を知っていた。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100060.jpg",
-        bgm: "./assets/sounds/effects/birds_chirping.mp3"
+        bgm: "鳥の鳴き声（環境音）"
     },
     {
         chapter: "1日目 - 幕開け",
@@ -261,7 +274,7 @@ const SCENARIO = [
         text: "ズキン。\nいきなり胸が痛んだ。気がつけば、老人は自分の胸に手を当てて立ち止まっている。\n「おじいちゃま、どうかしましたか？」\nやさしく声がかけられた。[[ハキハキとした感じの良い娘さん]]だ。\n「[[一病息災]]。いや、大丈夫です。ありがとう、お嬢さん」\nきっとこの子はイイお嫁さんになる。そして良い母となり、良い姑となるだろう。老人はふと、さっきの貴婦人を思い出していた。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100090.jpg",
-        bgm: "./assets/sounds/bgm/musya_burui.mp3"
+        bgm: "武者震い"
     },
     {
         chapter: "1日目 - 幕開け",
@@ -289,21 +302,21 @@ const SCENARIO = [
         text: "PM00:00 宮下公園付近\n老人は宮下公園へ戻った。いつものベンチは空いている。\n「[[黄粱一炊]]」\n老人はゆっくりと横になった。\nバクハ予告。\nまださっきの二人の会話がひっかかっている。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100130.jpg",
-        bgm: "./assets/sounds/effects/birds_chirping.mp3"
+        bgm: "鳥の鳴き声（環境音）"
     },
     {
         chapter: "1日目 - 幕開け",
         text: "いまは平和だ……あのころは、何の予告も前ぶれもなしに、頭上から爆弾が降って来た。\nサーッ、ドカーン。これで何十人が死んだ。\nサーッ、ドカーン。これでまた何十人が死んだ。\n敵弾も音をたてて飛んできた。\nチュンチュン。これはまだ遠い。\nチッチッチッ。これは近い。\nチッ……これは死ぬ。すべてを音だけで測った。\nあのころ、老人は恋一つ知らず、青春期を「戦地」で送った。\n――話し声がする。\n老人はうとうとしてしまったらしい。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100130.jpg",
-        bgm: "./assets/sounds/bgm/mugon.mp3"
+        bgm: "無言の圧力"
     },
     {
         chapter: "1日目 - 幕開け",
         text: "顔を上げると、学生風の二人が何やら映画論を戦わせていた。\n「[[生々流転]]」\n老人もむかし、学問を志したことがあった。\nだが、貧しい農家の七人兄弟の長男坊では、それもならず、野良仕事の合間に弟妹の面倒を見ているうち、戦争にとられた。\nちょうど彼らの年頃だった。\n「[[暴虐非道]]」\n人間はどこまでも醜く、残忍になれるものだということを、老人は彼の地で知った。\n遠い、南京という都市だ。\n五年間で、老人は三百八十余人の敵を殺した。もう六十年も昔の話だ。\n「[[行雲流水]]」\n老人は流れる雲を見つめた。\n誰かが泣いている。\n「もあい……誰だ？」\n老人は身を起こした。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100136.jpg",
-        bgm: "./assets/sounds/bgm/mugon.mp3"
+        bgm: "無言の圧力"
     },
     {
         chapter: "1日目 - 幕開け",
@@ -324,7 +337,7 @@ const SCENARIO = [
         text: "PM04:30 代々木公園周辺\n老人は代々木公園まで遠出した。\n「わは、伍長！」\nカン高い声がして、紺色のウィンドブレーカーをはおり、作業ズボンをはいた初老の男が飛び出してきた。\n「もあい……[[観音]]か」\n観音はひとなつっこい笑みを浮かべた。\n「伍長、ここ二、三日、どこ行ってたんだよ。みんな心配してたんだぜ」\n「もあい……この間の一斉でな、すみかを移したんだ」\n「まったくなあ。サツも公園管理事務所も、オレたちのことなんてほっといてくれりゃいいのによ」\n「[[杓子定規]]。役人根性だ」\n「いま、あっちで[[酔いどれ]]と一杯やってんだわ。来なよ」\n「へへ、酔いどれのヤツ、喜ぶぜ。伍長のこと、本気で心配してたからなあ」\n老人は観音の後について行った。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100160.jpg",
-        bgm: "./assets/sounds/effects/birds_chirping.mp3"
+        bgm: "鳥の鳴き声（環境音）"
     },
     {
         chapter: "1日目 - 幕開け",
@@ -352,14 +365,14 @@ const SCENARIO = [
         text: "「なあ伍長、いつも思うんだがよ。あんた、なんでそんなに人にやさしいんだ？」\n「ほ、ほんとうだ」酔いどれがねぼけ声で顔を上げた。「人に恵んでばかりいる。まるでお釈迦さまだ」\n「もあい……[[四海兄弟]]。気にするな」\n老人は代々木公園テントを後にした。<bgValue ./assets/images/jpg/100200.jpg><SE カラスの鳴き声>夕陽が赤い。\n老人は、血の色を思わせる夕焼けが、キライだった。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100190.jpg",
-        bgm: "./assets/sounds/bgm/moai.mp3"
+        bgm: "もあい"
     },
     {
         chapter: "1日目 - 幕開け",
         text: "PM06:00 宮下公園付近\n「もあい……」\n老人はふとんの中で今朝の美しき貴婦人を想った。\n「[[輾転反側]]」\n老人は、その夜、寝つかれなかった。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100210.jpg",
-        bgm: "./assets/sounds/bgm/moai.mp3"
+        bgm: "もあい"
     },
     {
         chapter: "1日目 - 幕開け",
@@ -367,6 +380,6 @@ const SCENARIO = [
         bgType: "image",
         bgValue: "./assets/images/jpg/100220.jpg",
         scroll: "none",
-        bgm: "./assets/sounds/bgm/moai.mp3"
+        bgm: "もあい"
     }
 ];
