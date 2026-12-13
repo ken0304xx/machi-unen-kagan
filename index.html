@@ -98,12 +98,13 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: calc(100% + 120px);
+            width: calc(100% + 100px);
             height: 100%;
             z-index: 1;
             opacity: 1;
-            background-size: cover;
-            background-position: center;
+            background-size: auto 100%;
+            background-position: left center;
+            background-repeat: no-repeat;
             will-change: transform, opacity;
         }
         #bg-container.bg-fade-out {
@@ -128,12 +129,13 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: calc(100% + 120px);
+            width: calc(100% + 100px);
             height: 100%;
             z-index: 2;
             opacity: 0;
-            background-size: cover;
-            background-position: center;
+            background-size: auto 100%;
+            background-position: left center;
+            background-repeat: no-repeat;
             pointer-events: none;
             display: none;
             will-change: opacity;
@@ -1604,7 +1606,12 @@
             bgContainer.style.opacity = "1";
         }
 
-        function applySceneMedia(scene, { restoreSceneBgm = false, forceApplyBg = false, preserveSceneBgm = false } = {}) {
+        function applySceneMedia(scene, {
+            restoreSceneBgm = false,
+            forceApplyBg = false,
+            preserveSceneBgm = false,
+            preserveSceneBg = false
+        } = {}) {
             if (!scene) {
                 rainController.stop();
                 return;
@@ -1628,7 +1635,7 @@
                 shouldMovieLoop === lastMovieLoop;
             const noScroll = isScrollDisabled(scene);
 
-            if (!isSameBg) {
+            if (!preserveSceneBg && !isSameBg) {
                 if (isMovie && effectiveBgValue) {
                     hideFrontLayerImmediate();
                     applyNoScrollFitMode(scene);
@@ -1658,7 +1665,7 @@
                 lastBgValue = effectiveBgValue;
                 lastUseMovieAudio = useMovieAudio;
                 lastMovieLoop = shouldMovieLoop;
-            } else if (isMovie || scene.bgType === "image") {
+            } else if (!preserveSceneBg && (isMovie || scene.bgType === "image")) {
                 if (isMovie && effectiveBgValue) {
                     applyNoScrollFitMode(scene);
                     showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
@@ -1718,7 +1725,8 @@
             applySceneMedia(scene, {
                 restoreSceneBgm: fromBack,
                 forceApplyBg: fromBack,
-                preserveSceneBgm: isSameSceneContinuation
+                preserveSceneBgm: isSameSceneContinuation,
+                preserveSceneBg: isSameSceneContinuation
             });
 
             if (!fromBack) {
