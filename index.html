@@ -294,12 +294,13 @@
             padding: 0;
         }
         #tips-title {
+            display: inline;
             font-size: clamp(24px, 4.4vh, 44px);
             font-weight: bold;
             color: #9ff2ff;
             line-height: 1.35;
             letter-spacing: 0.04em;
-            margin-bottom: 10px;
+            margin: 0;
             border-bottom: none;
             padding-bottom: 0;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95);
@@ -313,6 +314,14 @@
             margin-bottom: 0;
             white-space: pre-wrap;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95);
+        }
+        #tips-body .tips-image {
+            float: left;
+            width: 50%;
+            height: auto;
+            margin: 0 16px 8px 0;
+            border-radius: 4px;
+            object-fit: cover;
         }
         #tips-close {
             display: none;
@@ -342,8 +351,9 @@
 
             <div id="tips-modal" onclick="closeTips()">
                 <div id="tips-card" onclick="event.stopPropagation()">
-                    <div id="tips-title"></div>
-                    <div id="tips-body"></div>
+                    <div id="tips-body">
+                        <span id="tips-title"></span>
+                    </div>
                     <button id="tips-close" onclick="closeTips()">閉じる</button>
                 </div>
             </div>
@@ -1838,10 +1848,22 @@
 
             if (tip) {
                 titleEl.textContent = formatQuotedTitle(tip.title);
-                bodyEl.textContent = tip.body;
+                bodyEl.replaceChildren();
+                const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
+                if (imageUrl) {
+                    const imageEl = document.createElement("img");
+                    imageEl.className = "tips-image";
+                    imageEl.src = imageUrl;
+                    imageEl.alt = "";
+                    imageEl.addEventListener("error", () => imageEl.remove());
+                    bodyEl.appendChild(imageEl);
+                }
+                bodyEl.appendChild(titleEl);
+                bodyEl.appendChild(document.createElement("br"));
+                bodyEl.appendChild(document.createTextNode(tip.body));
             } else {
                 titleEl.textContent = formatQuotedTitle(word);
-                bodyEl.textContent = "（解説データ未登録）";
+                bodyEl.replaceChildren(titleEl, document.createElement("br"), document.createTextNode("（解説データ未登録）"));
             }
 
             appEl.style.visibility = "hidden";

@@ -14,7 +14,6 @@ const SE_DICT = {
     "電話をかける音": "./assets/sounds/effects/pipopa.mp3",
     "電話の呼び出し音": "./assets/sounds/effects/call.mp3",
     "電話に出る": "./assets/sounds/effects/phone_answer.mp3",
-
     "床を歩く音": "./assets/sounds/effects/footsteps.mp3",
     "ふすまを開ける音": "./assets/sounds/effects/fusuma_open.mp3",    
     "ワニの鳴き声": "./assets/sounds/effects/wani.mp3",
@@ -29,7 +28,6 @@ const SE_DICT = {
     "写真を見せる音": "./assets/sounds/effects/show_photo.mp3",
     "コンコン": "./assets/sounds/effects/knock.mp3",
     "金": "./assets/sounds/effects/gold.mp3",
-
     "引き出しを開ける音": "./assets/sounds/effects/drawer_open.mp3",
     "着替えの音": "./assets/sounds/effects/clothing_change.mp3",
     "座る音": "./assets/sounds/effects/sitting.mp3"
@@ -94,7 +92,8 @@ const TIPS_DICT = {
     },
     "ハキハキとした感じの良い娘さん": {
         title: "ハキハキとした感じの良い娘さん",
-        body: "麻生しおり。渋谷中央署に勤める女性刑事。雨宮桂馬の先輩。しっかり者でよく気が利く。こんな先輩が職場にいたらいいのに"
+        body: "麻生しおり。渋谷中央署に勤める女性刑事。雨宮桂馬の先輩。しっかり者でよく気が利く。こんな先輩が職場にいたらいいのに",
+        imageUrl: "./assets/images/tips02.png"
     },
     "一病息災": {
         title: "一病息災（いちびょうそくさい）",
@@ -106,7 +105,8 @@ const TIPS_DICT = {
     },
     "丸めたビラ渡した人": {
         title: "丸めたビラ渡した人",
-        body: "センター街路上で桂馬にぶつかった戸田照久。小森由香と映画を観た後のデート中"
+        body: "センター街路上で桂馬にぶつかった戸田照久。小森由香と映画を観た後のデート中",
+        imageUrl: "./assets/images/tips03.png"
     },
     "一目瞭然": {
         title: "一目瞭然（いちもくりょうぜん）",
@@ -219,7 +219,7 @@ const SCENARIO = [
         text: "「あら。もうお帰りに……？」\n貴婦人はちょっとあわてた様子で、\n「申し訳ございません。なんですか、わたくしが追い立ててしまったようで」\n「[[雲烟過眼]]。お気遣いなく」\n老人はピンと背筋を伸ばした。\n落胆していても、大正男のダンディズムが匂う。\n「読書は、人を出会わせても、別れさせることはありません」\n<SE 足跡>一礼して、老人は貴婦人に背を向けた。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100031.jpg",
-        bgm: ""
+        bgm: "./assets/sounds/effects/birds_chirping.mp3"
     },
     {
         chapter: "1日目 - 違和感",
@@ -349,16 +349,9 @@ const SCENARIO = [
     },
     {
         chapter: "1日目 - 幕開け",
-        text: "「なあ伍長、いつも思うんだがよ。あんた、なんでそんなに人にやさしいんだ？」\n「ほ、ほんとうだ」酔いどれがねぼけ声で顔を上げた。「人に恵んでばかりいる。まるでお釈迦さまだ」\n「もあい……[[四海兄弟]]。気にするな」\n老人は代々木公園テントを後にした。",
+        text: "「なあ伍長、いつも思うんだがよ。あんた、なんでそんなに人にやさしいんだ？」\n「ほ、ほんとうだ」酔いどれがねぼけ声で顔を上げた。「人に恵んでばかりいる。まるでお釈迦さまだ」\n「もあい……[[四海兄弟]]。気にするな」\n老人は代々木公園テントを後にした。<bgValue ./assets/images/jpg/100200.jpg><SE カラスの鳴き声>夕陽が赤い。\n老人は、血の色を思わせる夕焼けが、キライだった。",
         bgType: "image",
         bgValue: "./assets/images/jpg/100190.jpg",
-        bgm: "./assets/sounds/bgm/moai.mp3"
-    },
-    {
-        chapter: "1日目 - 幕開け",
-        text: "<SE カラスの鳴き声>夕陽が赤い。\n老人は、血の色を思わせる夕焼けが、キライだった。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/100200.jpg",
         bgm: "./assets/sounds/bgm/moai.mp3"
     },
     {
