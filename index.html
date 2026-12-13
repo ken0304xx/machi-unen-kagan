@@ -559,6 +559,17 @@
             }
         }
 
+        function prefetchTipsImages() {
+            const dict = getDictValue("TIPS_DICT");
+            if (!dict || typeof dict !== "object") return;
+
+            Object.values(dict).forEach((tip) => {
+                if (!tip || typeof tip !== "object") return;
+                const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
+                if (imageUrl) prefetchImage(imageUrl);
+            });
+        }
+
         function prefetchVideo(url) {
             const trimmed = String(url || "").trim();
             if (!trimmed || prefetchedVideoUrls.has(trimmed)) return;
@@ -1857,6 +1868,7 @@
                 bodyEl.replaceChildren();
                 const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
                 if (imageUrl) {
+                    prefetchImage(imageUrl);
                     const imageEl = document.createElement("img");
                     imageEl.className = "tips-image";
                     imageEl.src = imageUrl;
@@ -2082,6 +2094,7 @@
                         results[file] = await loadScriptSequential(file);
                     }
                     mergeLoadedScenarios(isPage2);
+                    prefetchTipsImages();
                     isScenarioInitialized = true;
 
                     const scenarioList = getGlobalScenario();
