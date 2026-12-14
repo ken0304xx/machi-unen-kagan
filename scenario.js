@@ -293,8 +293,9 @@ const SCENARIO = [
     {
         chapter: "1日目 - 幕開け",
         text: "「え……サカサマ?!」\n若者の声がウラ返った。\n「宣伝だったら、ふつうこんな貼り方する？」\n「でも、本モノのバクハ予告ならもっとしませんよ。逆さになんて！」\n若者は一生懸命喋っている。\n「もあい……[[一目瞭然]]。ヤツは彼女にホレておる」\n老人は、なお真剣に語り合う二人をあとにして、ぶらぶらと若いエネルギー吸収のための散策を続けた。\n「[[十人十色]]。[[狂瀾怒濤]]」\n世はさまざまだ。バクダン話で恋を語る若者もいる。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/100120.jpg",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "./assets/movies/100120.mp4",
         bgm: ""
     },
     {
@@ -327,9 +328,11 @@ const SCENARIO = [
     },
     {
         chapter: "1日目 - 幕開け",
-        text: "<SE 鳥の羽ばたく音>――ふと気がつくと、もう公園には誰もいなかった。\n「もあい……」\n老人は再び流れる雲を見つめた。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/100150.jpg",
+        text: "――ふと気がつくと、もう公園には誰もいなかった。\n「もあい……」\n老人は再び流れる雲を見つめた。",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "./assets/movies/100150.mp4",
+        useMovieAudio: true,
         bgm: ""
     },
     {
