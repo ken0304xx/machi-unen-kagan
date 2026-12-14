@@ -565,20 +565,24 @@
             return /\.(mp4|webm|ogv|mov)(?:[?#].*)?$/i.test(String(url || "").trim());
         }
 
-        function prefetchTipsImages() {
+        function prefetchTipsInText(rawText) {
+            if (!rawText) return;
             const dict = getDictValue("TIPS_DICT");
             if (!dict || typeof dict !== "object") return;
 
-            Object.values(dict).forEach((tip) => {
-                if (!tip || typeof tip !== "object") return;
+            const regex = /\[\[(.*?)(?:\|(.*?))?\]\]/g;
+            let match;
+            while ((match = regex.exec(rawText)) !== null) {
+                const tip = dict[match[1]];
+                if (!tip || typeof tip !== "object") continue;
                 const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
-                if (!imageUrl) return;
+                if (!imageUrl) continue;
                 if (isVideoUrl(imageUrl)) {
                     prefetchVideo(imageUrl);
                 } else {
                     prefetchImage(imageUrl);
                 }
-            });
+            }
         }
 
         function prefetchVideo(url) {
@@ -1588,7 +1592,9 @@
         function renderCurrentChunks() {
             const page = displayPages[currentDisplayPageIndex];
             if (!page) return;
-            const activeText = page.chunks.slice(0, visibleChunkCount).join("");
+            const visibleChunks = page.chunks.slice(0, visibleChunkCount);
+            visibleChunks.forEach(prefetchTipsInText);
+            const activeText = visibleChunks.join("");
 
             const isAutoPageTurnPoint =
                 visibleChunkCount === page.chunks.length &&
@@ -2132,7 +2138,6 @@
                         results[file] = await loadScriptSequential(file);
                     }
                     mergeLoadedScenarios(isPage2);
-                    prefetchTipsImages();
                     isScenarioInitialized = true;
 
                     const scenarioList = getGlobalScenario();
