@@ -1897,8 +1897,8 @@
                         videoEl.className = "tips-media";
                         videoEl.src = imageUrl;
                         videoEl.autoplay = true;
-                        videoEl.loop = true;
-                        videoEl.muted = true;
+                        videoEl.loop = tip.bgLoop !== false;
+                        videoEl.muted = false;
                         videoEl.playsInline = true;
                         videoEl.preload = "auto";
                         videoEl.setAttribute("aria-hidden", "true");

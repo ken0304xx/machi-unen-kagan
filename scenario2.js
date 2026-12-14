@@ -315,7 +315,8 @@ const TIPS_DICT2 = {
     "キャベツ教": {
         title: "キャベツ教",
         body: "『ベジタボの祈り教団』という宗教団体。教徒は一目瞭然。なぜなら頭の上にキャベツの葉をのせているからなのだった",
-        imageUrl: "./assets/images/tips01.png"
+        imageUrl: "./assets/movies/tips01.mp4",
+        bgLoop: false
     },
     "色即是空": {
         title: "色即是空【しきそくぜくう】",
