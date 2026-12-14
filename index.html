@@ -317,7 +317,7 @@
             white-space: pre-wrap;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.95);
         }
-        #tips-body .tips-image {
+        #tips-body .tips-media {
             float: left;
             width: 50%;
             height: auto;
@@ -561,6 +561,10 @@
             }
         }
 
+        function isVideoUrl(url) {
+            return /\.(mp4|webm|ogv|mov)(?:[?#].*)?$/i.test(String(url || "").trim());
+        }
+
         function prefetchTipsImages() {
             const dict = getDictValue("TIPS_DICT");
             if (!dict || typeof dict !== "object") return;
@@ -568,7 +572,12 @@
             Object.values(dict).forEach((tip) => {
                 if (!tip || typeof tip !== "object") return;
                 const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
-                if (imageUrl) prefetchImage(imageUrl);
+                if (!imageUrl) return;
+                if (isVideoUrl(imageUrl)) {
+                    prefetchVideo(imageUrl);
+                } else {
+                    prefetchImage(imageUrl);
+                }
             });
         }
 
@@ -1876,13 +1885,29 @@
                 bodyEl.replaceChildren();
                 const imageUrl = tip.imageUrl || tip.image || tip.imgUrl;
                 if (imageUrl) {
-                    prefetchImage(imageUrl);
-                    const imageEl = document.createElement("img");
-                    imageEl.className = "tips-image";
-                    imageEl.src = imageUrl;
-                    imageEl.alt = "";
-                    imageEl.addEventListener("error", () => imageEl.remove());
-                    bodyEl.appendChild(imageEl);
+                    if (isVideoUrl(imageUrl)) {
+                        prefetchVideo(imageUrl);
+                        const videoEl = document.createElement("video");
+                        videoEl.className = "tips-media";
+                        videoEl.src = imageUrl;
+                        videoEl.autoplay = true;
+                        videoEl.loop = true;
+                        videoEl.muted = true;
+                        videoEl.playsInline = true;
+                        videoEl.preload = "auto";
+                        videoEl.setAttribute("aria-hidden", "true");
+                        videoEl.addEventListener("error", () => videoEl.remove());
+                        bodyEl.appendChild(videoEl);
+                        videoEl.play().catch(() => {});
+                    } else {
+                        prefetchImage(imageUrl);
+                        const imageEl = document.createElement("img");
+                        imageEl.className = "tips-media";
+                        imageEl.src = imageUrl;
+                        imageEl.alt = "";
+                        imageEl.addEventListener("error", () => imageEl.remove());
+                        bodyEl.appendChild(imageEl);
+                    }
                 }
                 bodyEl.appendChild(titleEl);
                 bodyEl.appendChild(document.createElement("br"));
@@ -1899,6 +1924,11 @@
         }
 
         function closeTips() {
+            tipsModalEl.querySelectorAll("video").forEach((video) => {
+                video.pause();
+                video.removeAttribute("src");
+                video.load();
+            });
             tipsModalEl.style.display = "none";
             appEl.style.visibility = "";
             updateNavButtons();
