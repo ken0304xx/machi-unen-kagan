@@ -440,6 +440,7 @@
         let tipsVideoTransition = null;
         let tipsBgmPauseActive = false;
         let tipsBgmFadeTimer = null;
+        let tipsBgmResumeFadeTimer = null;
         let tipsBgmResumeLoopCrossfade = false;
 
         function getTipsAdjustedBgmVolume() {
@@ -484,13 +485,30 @@
                 clearInterval(tipsBgmFadeTimer);
                 tipsBgmFadeTimer = null;
             }
+            if (tipsBgmResumeFadeTimer !== null) {
+                clearInterval(tipsBgmResumeFadeTimer);
+                tipsBgmResumeFadeTimer = null;
+            }
 
             tipsBgmPauseActive = false;
+            tipsBgmMuted = false;
             activeLoopCrossfadeEnabled = tipsBgmResumeLoopCrossfade;
             syncBgmLoopMode();
             if (currentBgmSrc) {
-                activeBgmEl.volume = 1.0;
+                activeBgmEl.volume = 0;
                 ensureBgmPlaying();
+                const audioEl = activeBgmEl;
+                audioEl.volume = 0;
+                const startTime = performance.now();
+                tipsBgmResumeFadeTimer = setInterval(() => {
+                    const progress = Math.min(1, (performance.now() - startTime) / BGM_STOP_FADE_MS);
+                    audioEl.volume = progress;
+
+                    if (progress >= 1) {
+                        clearInterval(tipsBgmResumeFadeTimer);
+                        tipsBgmResumeFadeTimer = null;
+                    }
+                }, 20);
             }
         }
 
@@ -1203,6 +1221,7 @@
                 if (!tipsVideoTransition || tipsVideoTransition.videoEl !== videoEl) return;
 
                 videoEl.pause();
+                resumeBgmAfterTips();
                 if (!videoEl.videoWidth || !videoEl.videoHeight) {
                     finishTipsVideoTransition(true);
                     return;
@@ -2116,7 +2135,7 @@
             appEl.style.visibility = "";
             if (tipsBgmPauseActive) {
                 resumeBgmAfterTips();
-            } else if (!isLoopCrossfading) {
+            } else if (!isLoopCrossfading && tipsBgmResumeFadeTimer === null) {
                 activeBgmEl.volume = 1.0;
             }
             updateNavButtons();
