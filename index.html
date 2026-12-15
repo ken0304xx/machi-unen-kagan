@@ -325,6 +325,23 @@
             border-radius: 4px;
             object-fit: cover;
         }
+        #tips-modal.tips-video-transition #tips-body {
+            color: transparent;
+            text-shadow: none;
+        }
+        #tips-modal.tips-video-transition #tips-title {
+            visibility: hidden;
+        }
+        #tips-body .tips-video-placeholder {
+            aspect-ratio: 16 / 9;
+            background: #050505;
+        }
+        #tips-flight-video {
+            position: absolute;
+            z-index: 6;
+            object-fit: contain;
+            pointer-events: none;
+        }
         #tips-close {
             display: none;
         }
@@ -420,9 +437,61 @@
         let activeBgmEl = bgmPlayer;
         let standbyBgmEl = bgmPlayerNext;
         let tipsBgmMuted = false;
+        let tipsVideoTransition = null;
+        let tipsBgmPauseActive = false;
+        let tipsBgmFadeTimer = null;
+        let tipsBgmResumeLoopCrossfade = false;
 
         function getTipsAdjustedBgmVolume() {
             return tipsBgmMuted ? 0.25 : 1.0;
+        }
+
+        function pauseBgmForTips() {
+            if (!currentBgmSrc || tipsBgmPauseActive) return;
+
+            tipsBgmPauseActive = true;
+            tipsBgmResumeLoopCrossfade = activeLoopCrossfadeEnabled;
+            clearLoopFadeTimer();
+            activeLoopCrossfadeEnabled = false;
+            syncBgmLoopMode();
+
+            const audioEl = activeBgmEl;
+            if (audioEl.paused || audioEl.volume <= 0) {
+                audioEl.pause();
+                audioEl.volume = 0;
+                return;
+            }
+
+            const startVolume = audioEl.volume;
+            const startTime = performance.now();
+            tipsBgmFadeTimer = setInterval(() => {
+                const progress = Math.min(1, (performance.now() - startTime) / BGM_STOP_FADE_MS);
+                audioEl.volume = startVolume * (1 - progress);
+
+                if (progress >= 1) {
+                    clearInterval(tipsBgmFadeTimer);
+                    tipsBgmFadeTimer = null;
+                    audioEl.pause();
+                    audioEl.volume = 0;
+                }
+            }, 20);
+        }
+
+        function resumeBgmAfterTips() {
+            if (!tipsBgmPauseActive) return;
+
+            if (tipsBgmFadeTimer !== null) {
+                clearInterval(tipsBgmFadeTimer);
+                tipsBgmFadeTimer = null;
+            }
+
+            tipsBgmPauseActive = false;
+            activeLoopCrossfadeEnabled = tipsBgmResumeLoopCrossfade;
+            syncBgmLoopMode();
+            if (currentBgmSrc) {
+                activeBgmEl.volume = 1.0;
+                ensureBgmPlaying();
+            }
         }
 
         function clearLoopFadeTimer() {
@@ -522,6 +591,7 @@
 
             audioEl.addEventListener("ended", () => {
                 if (!isSoundOn || !currentBgmSrc) return;
+                if (tipsBgmPauseActive) return;
                 if (activeLoopCrossfadeEnabled) {
                     if (audioEl === activeBgmEl && !isLoopCrossfading) {
                         audioEl.currentTime = 0;
@@ -1092,6 +1162,89 @@
             return tipsModalEl.style.display === "flex";
         }
 
+        function finishTipsVideoTransition(showVideo) {
+            const transition = tipsVideoTransition;
+            if (!transition) return;
+
+            tipsVideoTransition = null;
+            if (transition.animation) {
+                transition.animation.cancel();
+            }
+            transition.videoEl.pause();
+            transition.videoEl.removeAttribute("id");
+            transition.videoEl.style.cssText = "";
+
+            if (showVideo && transition.placeholder.isConnected) {
+                transition.placeholder.replaceWith(transition.videoEl);
+            } else {
+                transition.videoEl.remove();
+                transition.placeholder.remove();
+            }
+            tipsModalEl.classList.remove("tips-video-transition");
+        }
+
+        function startTipsVideoTransition(videoEl, placeholder) {
+            tipsVideoTransition = { videoEl, placeholder, animation: null };
+            tipsModalEl.classList.add("tips-video-transition");
+
+            videoEl.id = "tips-flight-video";
+            videoEl.style.left = `${stageEl.clientWidth * 0.1}px`;
+            videoEl.style.top = `${stageEl.clientHeight * 0.1}px`;
+            videoEl.style.width = `${stageEl.clientWidth * 0.8}px`;
+            videoEl.style.height = `${stageEl.clientHeight * 0.8}px`;
+            stageEl.appendChild(videoEl);
+
+            videoEl.addEventListener("error", () => {
+                if (tipsVideoTransition && tipsVideoTransition.videoEl === videoEl) {
+                    finishTipsVideoTransition(false);
+                }
+            });
+            videoEl.addEventListener("ended", () => {
+                if (!tipsVideoTransition || tipsVideoTransition.videoEl !== videoEl) return;
+
+                videoEl.pause();
+                if (!videoEl.videoWidth || !videoEl.videoHeight) {
+                    finishTipsVideoTransition(true);
+                    return;
+                }
+
+                placeholder.style.aspectRatio = `${videoEl.videoWidth} / ${videoEl.videoHeight}`;
+                const stageRect = stageEl.getBoundingClientRect();
+                const targetRect = placeholder.getBoundingClientRect();
+                if (typeof videoEl.animate !== "function") {
+                    finishTipsVideoTransition(true);
+                    return;
+                }
+
+                const animation = videoEl.animate([
+                    {
+                        left: videoEl.style.left,
+                        top: videoEl.style.top,
+                        width: videoEl.style.width,
+                        height: videoEl.style.height
+                    },
+                    {
+                        left: `${targetRect.left - stageRect.left}px`,
+                        top: `${targetRect.top - stageRect.top}px`,
+                        width: `${targetRect.width}px`,
+                        height: `${targetRect.height}px`
+                    }
+                ], {
+                    duration: 900,
+                    easing: "ease-in-out",
+                    fill: "forwards"
+                });
+                tipsVideoTransition.animation = animation;
+                animation.onfinish = () => finishTipsVideoTransition(true);
+            });
+
+            videoEl.play().catch(() => {
+                if (tipsVideoTransition && tipsVideoTransition.videoEl === videoEl) {
+                    finishTipsVideoTransition(false);
+                }
+            });
+        }
+
         function fadeOutAndStopBgm() {
             clearLoopFadeTimer();
             currentBgmSrc = "";
@@ -1152,7 +1305,7 @@
         }
 
         function ensureBgmPlaying() {
-            if (!isSoundOn || !currentBgmSrc) return;
+            if (!isSoundOn || !currentBgmSrc || tipsBgmPauseActive) return;
             if (!isLoopCrossfading) {
                 activeBgmEl.volume = getTipsAdjustedBgmVolume();
             }
@@ -1887,10 +2040,15 @@
             const dict = getDictValue("TIPS_DICT");
             const tip = dict ? dict[word] : null;
             tipsBgmMuted = Boolean(tip && tip.bgmMute === true);
-            ensureBgmPlaying();
+            if (tipsBgmMuted) {
+                pauseBgmForTips();
+            } else {
+                ensureBgmPlaying();
+            }
             ensureMovieAudioPlaying();
             const titleEl = document.getElementById("tips-title");
             const bodyEl = document.getElementById("tips-body");
+            let videoTransitionSetup = null;
 
             if (tip) {
                 titleEl.textContent = formatQuotedTitle(tip.title);
@@ -1902,15 +2060,23 @@
                         const videoEl = document.createElement("video");
                         videoEl.className = "tips-media";
                         videoEl.src = imageUrl;
-                        videoEl.autoplay = true;
-                        videoEl.loop = tip.bgLoop !== false;
+                        const shouldTransitionVideo = tip.videoTransitionToTips === true;
+                        videoEl.autoplay = !shouldTransitionVideo;
+                        videoEl.loop = shouldTransitionVideo ? false : tip.bgLoop !== false;
                         videoEl.muted = false;
                         videoEl.playsInline = true;
                         videoEl.preload = "auto";
                         videoEl.setAttribute("aria-hidden", "true");
-                        videoEl.addEventListener("error", () => videoEl.remove());
-                        bodyEl.appendChild(videoEl);
-                        videoEl.play().catch(() => {});
+                        if (shouldTransitionVideo) {
+                            const placeholder = document.createElement("div");
+                            placeholder.className = "tips-media tips-video-placeholder";
+                            videoTransitionSetup = { videoEl, placeholder };
+                            bodyEl.appendChild(placeholder);
+                        } else {
+                            videoEl.addEventListener("error", () => videoEl.remove());
+                            bodyEl.appendChild(videoEl);
+                            videoEl.play().catch(() => {});
+                        }
                     } else {
                         prefetchImage(imageUrl);
                         const imageEl = document.createElement("img");
@@ -1932,11 +2098,15 @@
             appEl.style.visibility = "hidden";
             tipsModalEl.style.display = "flex";
             tipsModalEl.scrollTop = 0;
+            if (videoTransitionSetup) {
+                startTipsVideoTransition(videoTransitionSetup.videoEl, videoTransitionSetup.placeholder);
+            }
             updateNavButtons();
         }
 
         function closeTips() {
             tipsBgmMuted = false;
+            finishTipsVideoTransition(false);
             tipsModalEl.querySelectorAll("video").forEach((video) => {
                 video.pause();
                 video.removeAttribute("src");
@@ -1944,7 +2114,9 @@
             });
             tipsModalEl.style.display = "none";
             appEl.style.visibility = "";
-            if (!isLoopCrossfading) {
+            if (tipsBgmPauseActive) {
+                resumeBgmAfterTips();
+            } else if (!isLoopCrossfading) {
                 activeBgmEl.volume = 1.0;
             }
             updateNavButtons();

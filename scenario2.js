@@ -317,6 +317,7 @@ const TIPS_DICT2 = {
         body: "『ベジタボの祈り教団』という宗教団体。教徒は一目瞭然。なぜなら頭の上にキャベツの葉をのせているからなのだった",
         imageUrl: "./assets/movies/tips01.mp4",
         bgmMute: true,
+        videoTransitionToTips: true,
         bgLoop: false
     },
     "色即是空": {
