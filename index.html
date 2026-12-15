@@ -2059,11 +2059,7 @@
             const dict = getDictValue("TIPS_DICT");
             const tip = dict ? dict[word] : null;
             tipsBgmMuted = Boolean(tip && tip.bgmMute === true);
-            if (tipsBgmMuted) {
-                pauseBgmForTips();
-            } else {
-                ensureBgmPlaying();
-            }
+            ensureBgmPlaying();
             ensureMovieAudioPlaying();
             const titleEl = document.getElementById("tips-title");
             const bodyEl = document.getElementById("tips-body");
