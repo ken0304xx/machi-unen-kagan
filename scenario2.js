@@ -77,7 +77,10 @@ const TIPS_DICT2 = {
     "日曜日": {
         title: "日曜日",
         body: "『七曜会』のリーダーである謎の美女。『七曜会』のメンバーは彼女に絶対服従。果てさて彼女の素性やいかに？",
-        imageUrl: "./assets/images/tips04.png"
+        imageUrl: "./assets/movies/tips04.mp4",
+        bgmMute: true,
+//        videoTransitionToTips: true,
+        bgLoop: false
     },
     "孤雲野鶴": {
         title: "孤雲野鶴【こうんやかく】",
@@ -317,7 +320,7 @@ const TIPS_DICT2 = {
         body: "『ベジタボの祈り教団』という宗教団体。教徒は一目瞭然。なぜなら頭の上にキャベツの葉をのせているからなのだった",
         imageUrl: "./assets/movies/tips01.mp4",
         bgmMute: true,
-        videoTransitionToTips: true,
+//        videoTransitionToTips: true,
         bgLoop: false
     },
     "色即是空": {
