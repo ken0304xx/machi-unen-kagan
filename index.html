@@ -319,7 +319,7 @@
         }
         #tips-body .tips-media {
             float: left;
-            width: 50%;
+            width: 65%;
             height: auto;
             margin: 0 16px 8px 0;
             border-radius: 4px;
@@ -419,6 +419,11 @@
         const bgmPlayerNext = document.getElementById("bgm-player-next");
         let activeBgmEl = bgmPlayer;
         let standbyBgmEl = bgmPlayerNext;
+        let tipsBgmMuted = false;
+
+        function getTipsAdjustedBgmVolume() {
+            return tipsBgmMuted ? 0.25 : 1.0;
+        }
 
         function clearLoopFadeTimer() {
             if (loopFadeTimer !== null) {
@@ -469,7 +474,7 @@
             nextEl.volume = 0;
             nextEl.play().catch(() => {});
 
-            const prevStartVol = currentEl.volume > 0.01 ? currentEl.volume : 1.0;
+            const prevStartVol = currentEl.volume > 0.01 ? currentEl.volume : getTipsAdjustedBgmVolume();
             const fadeMs = Math.max(60, Math.round(DEFAULT_BGM_LOOP_CROSSFADE.fadeSec * 1000));
             const stepMs = Math.max(15, DEFAULT_BGM_LOOP_CROSSFADE.stepMs);
             const totalSteps = Math.max(1, Math.round(fadeMs / stepMs));
@@ -486,7 +491,7 @@
                 step++;
                 const progress = Math.min(1, step / totalSteps);
                 currentEl.volume = Math.max(0, prevStartVol * (1 - progress));
-                nextEl.volume = Math.min(1, progress);
+                nextEl.volume = getTipsAdjustedBgmVolume() * progress;
 
                 if (step >= totalSteps) {
                     clearInterval(loopFadeTimer);
@@ -495,7 +500,7 @@
                     currentEl.pause();
                     currentEl.currentTime = 0;
                     currentEl.volume = 0;
-                    nextEl.volume = 1.0;
+                    nextEl.volume = getTipsAdjustedBgmVolume();
                 }
             }, stepMs);
         }
@@ -520,7 +525,7 @@
                 if (activeLoopCrossfadeEnabled) {
                     if (audioEl === activeBgmEl && !isLoopCrossfading) {
                         audioEl.currentTime = 0;
-                        audioEl.volume = 1.0;
+                        audioEl.volume = getTipsAdjustedBgmVolume();
                         audioEl.play().catch(() => {});
                     }
                 } else if (audioEl === activeBgmEl) {
@@ -1130,7 +1135,7 @@
 
             if (targetSrc === currentBgmSrc && !forceRestart) {
                 if (!isLoopCrossfading) {
-                    activeBgmEl.volume = 1.0;
+                    activeBgmEl.volume = getTipsAdjustedBgmVolume();
                 }
                 ensureBgmPlaying();
                 return;
@@ -1142,14 +1147,14 @@
             activeBgmEl.pause();
             activeBgmEl.src = currentBgmSrc;
             activeBgmEl.currentTime = 0;
-            activeBgmEl.volume = 1.0;
+            activeBgmEl.volume = getTipsAdjustedBgmVolume();
             activeBgmEl.play().catch(() => {});
         }
 
         function ensureBgmPlaying() {
             if (!isSoundOn || !currentBgmSrc) return;
             if (!isLoopCrossfading) {
-                activeBgmEl.volume = 1.0;
+                activeBgmEl.volume = getTipsAdjustedBgmVolume();
             }
             if (activeBgmEl.paused) {
                 activeBgmEl.play().catch(() => {});
@@ -1879,10 +1884,11 @@
         }
 
         function openTips(word) {
-            ensureBgmPlaying();
-            ensureMovieAudioPlaying();
             const dict = getDictValue("TIPS_DICT");
             const tip = dict ? dict[word] : null;
+            tipsBgmMuted = Boolean(tip && tip.bgmMute === true);
+            ensureBgmPlaying();
+            ensureMovieAudioPlaying();
             const titleEl = document.getElementById("tips-title");
             const bodyEl = document.getElementById("tips-body");
 
@@ -1930,6 +1936,7 @@
         }
 
         function closeTips() {
+            tipsBgmMuted = false;
             tipsModalEl.querySelectorAll("video").forEach((video) => {
                 video.pause();
                 video.removeAttribute("src");
@@ -1937,6 +1944,9 @@
             });
             tipsModalEl.style.display = "none";
             appEl.style.visibility = "";
+            if (!isLoopCrossfading) {
+                activeBgmEl.volume = 1.0;
+            }
             updateNavButtons();
         }
 
