@@ -23,7 +23,10 @@ const TIPS_DICT2 = {
     "老紳士": {
         title: "老紳士",
         body: "脅迫集団『七曜会』のメンバー、”木曜日”。300本のステッキを持つステッキコレクター。それ以外は、いたって普通の、品格のある老人",
-        imageUrl: "./assets/movies/tips14.mp4"
+        imageUrl: "./assets/movies/tips14.mp4",
+        bgmVolume: 0.3,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "教学相長": {
         title: "教学相長【きょうがくそうちょう】",
@@ -64,7 +67,7 @@ const TIPS_DICT2 = {
     "妙なオカマ": {
         title: "妙なオカマ",
         body: "土曜日。謎の組織『七曜会』のメンバーの一人。ハンサムだが、別のイミで物腰柔らか。そしてチャーミング……",
-        imageUrl: "./assets/images/tips05.png"
+        imageUrl: "./assets/movies/tips16.mp4"
     },
     "傍若無人": {
         title: "傍若無人【ぼうじゃくぶじん】",
@@ -78,8 +81,8 @@ const TIPS_DICT2 = {
         title: "日曜日",
         body: "『七曜会』のリーダーである謎の美女。『七曜会』のメンバーは彼女に絶対服従。果てさて彼女の素性やいかに？",
         imageUrl: "./assets/movies/tips04.mp4",
-        bgmMute: true,
-//        videoTransitionToTips: true,
+        bgmVolume: 0.1,
+        videoTransitionToTips: true,
         bgLoop: false
     },
     "孤雲野鶴": {
@@ -89,7 +92,10 @@ const TIPS_DICT2 = {
     "本モノの大ワニ": {
         title: "本モノの大ワニ",
         body: "なぜか渋谷に出没するワニ。どうしてこの場所に生息するのか、どこからやってきたのか、誰も知る者はいないのであった",
-        imageUrl: "./assets/images/tips12.png"
+        imageUrl: "./assets/movies/tips12.mp4",
+        bgmVolume: 0.3,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "小人閑居": {
         title: "小人閑居【しょうじんかんきょ】",
@@ -319,8 +325,8 @@ const TIPS_DICT2 = {
         title: "キャベツ教",
         body: "『ベジタボの祈り教団』という宗教団体。教徒は一目瞭然。なぜなら頭の上にキャベツの葉をのせているからなのだった",
         imageUrl: "./assets/movies/tips01.mp4",
-        bgmMute: true,
-//        videoTransitionToTips: true,
+        bgmVolume: 0.2,
+        videoTransitionToTips: true,
         bgLoop: false
     },
     "色即是空": {
@@ -342,7 +348,10 @@ const TIPS_DICT2 = {
     "自転車に乗った男": {
         title: "自転車に乗った男",
         body: "鶯谷にある宝荘に「貝」という表札を掲げて住んでいる、無口な青年。この自転車が大好きらしい",
-        imageUrl: "./assets/images/tips06.png"
+        imageUrl: "./assets/movies/tips06.mp4",
+        bgmVolume: 0.1,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "四海同胞": {
         title: "四海同胞【しかいどうほう】",
@@ -359,7 +368,10 @@ const TIPS_DICT2 = {
     "ヘンな方言の警官": {
         title: "ヘンな方言の警官",
         body: "ニセモノ警官。名を尾形敬治。しかし彼は自分を本当の警官だと思いこんでいる（？）いたって真面目な”えせポリス“",
-        imageUrl: "./assets/images/tips13.png"
+        imageUrl: "./assets/movies/tips13.mp4",
+        bgmVolume: 0.1,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "他力本願": {
         title: "他力本願【たりきほんがん】",
@@ -368,7 +380,10 @@ const TIPS_DICT2 = {
     "土曜日": {
         title: "土曜日",
         body: "♪ラララン、ランコリン♪のオカマ。実は、ワニ治郎、先ほどこの土曜日のことを見かけております",
-        imageUrl: "./assets/movies/tips16.mp4"
+        imageUrl: "./assets/movies/tips05.mp4",
+        bgmVolume: 0.1,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "一路平安": {
         title: "一路平安【いちろへいあん】",
@@ -381,7 +396,10 @@ const TIPS_DICT2 = {
     "ようちゃん": {
         title: "ようちゃん",
         body: "高田洋一。言わずと知れたモーレッツダイエット中の美子の彼氏。と言いたいところだが現在恋人関係保留中。本日は保留2日目",
-        imageUrl: "./assets/images/tips07.png"
+        imageUrl: "./assets/movies/tips07.mp4",
+        bgmVolume: 0.1,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "雲泥万天": {
         title: "雲泥万天【うんでいばんてん】",

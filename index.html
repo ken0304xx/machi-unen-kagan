@@ -436,7 +436,7 @@
         const bgmPlayerNext = document.getElementById("bgm-player-next");
         let activeBgmEl = bgmPlayer;
         let standbyBgmEl = bgmPlayerNext;
-        let tipsBgmMuted = false;
+        let tipsBgmVolume = 1.0;
         let tipsVideoTransition = null;
         let tipsBgmPauseActive = false;
         let tipsBgmFadeTimer = null;
@@ -444,7 +444,7 @@
         let tipsBgmResumeLoopCrossfade = false;
 
         function getTipsAdjustedBgmVolume() {
-            return tipsBgmMuted ? 0.25 : 1.0;
+            return tipsBgmVolume;
         }
 
         function pauseBgmForTips() {
@@ -491,7 +491,7 @@
             }
 
             tipsBgmPauseActive = false;
-            tipsBgmMuted = false;
+            tipsBgmVolume = 1.0;
             activeLoopCrossfadeEnabled = tipsBgmResumeLoopCrossfade;
             syncBgmLoopMode();
             if (currentBgmSrc) {
@@ -2058,7 +2058,11 @@
         function openTips(word) {
             const dict = getDictValue("TIPS_DICT");
             const tip = dict ? dict[word] : null;
-            tipsBgmMuted = Boolean(tip && tip.bgmMute === true);
+            if (tip && typeof tip.bgmVolume === "number") {
+                tipsBgmVolume = Math.max(0, Math.min(1, tip.bgmVolume));
+            } else {
+                tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.25 : 1.0;
+            }
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
             const titleEl = document.getElementById("tips-title");
@@ -2120,7 +2124,7 @@
         }
 
         function closeTips() {
-            tipsBgmMuted = false;
+            tipsBgmVolume = 1.0;
             finishTipsVideoTransition(false);
             tipsModalEl.querySelectorAll("video").forEach((video) => {
                 video.pause();
