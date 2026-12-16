@@ -2081,7 +2081,7 @@
             if (tip && typeof tip.bgmVolume === "number") {
                 tipsBgmVolume = Math.max(0, Math.min(1, tip.bgmVolume));
             } else {
-                tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.20 : DEFAULT_BGM_VOLUME;
+                tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.25 : DEFAULT_BGM_VOLUME;
             }
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
