@@ -409,6 +409,8 @@
         };
 
         const BGM_STOP_FADE_MS = 350;
+        const DEFAULT_BGM_VOLUME = 0.8;
+        const DEFAULT_SE_VOLUME = 0.8;
         let activeLoopCrossfadeEnabled = false;
         let isLoopCrossfading = false;
         let loopFadeTimer = null;
@@ -448,7 +450,7 @@
         const bgmPlayerNext = document.getElementById("bgm-player-next");
         let activeBgmEl = bgmPlayer;
         let standbyBgmEl = bgmPlayerNext;
-        let tipsBgmVolume = 1.0;
+        let tipsBgmVolume = DEFAULT_BGM_VOLUME;
         let tipsVideoTransition = null;
         let tipsBgmPauseActive = false;
         let tipsBgmFadeTimer = null;
@@ -503,7 +505,7 @@
             }
 
             tipsBgmPauseActive = false;
-            tipsBgmVolume = 1.0;
+            tipsBgmVolume = DEFAULT_BGM_VOLUME;
             activeLoopCrossfadeEnabled = tipsBgmResumeLoopCrossfade;
             syncBgmLoopMode();
             if (currentBgmSrc) {
@@ -514,7 +516,7 @@
                 const startTime = performance.now();
                 tipsBgmResumeFadeTimer = setInterval(() => {
                     const progress = Math.min(1, (performance.now() - startTime) / BGM_STOP_FADE_MS);
-                    audioEl.volume = progress;
+                    audioEl.volume = DEFAULT_BGM_VOLUME * progress;
 
                     if (progress >= 1) {
                         clearInterval(tipsBgmResumeFadeTimer);
@@ -1293,7 +1295,7 @@
             if (audioEl.paused || audioEl.volume <= 0 || !audioEl.getAttribute("src")) {
                 audioEl.pause();
                 audioEl.removeAttribute("src");
-                audioEl.volume = 1.0;
+                audioEl.volume = DEFAULT_BGM_VOLUME;
                 return;
             }
 
@@ -1307,7 +1309,7 @@
                     clearBgmStopFadeTimer();
                     audioEl.pause();
                     audioEl.removeAttribute("src");
-                    audioEl.volume = 1.0;
+                    audioEl.volume = DEFAULT_BGM_VOLUME;
                 }
             }, 20);
         }
@@ -1366,7 +1368,7 @@
 
             const seAudio = new Audio(src);
             seAudio.loop = false;
-            seAudio.volume = 1.0;
+            seAudio.volume = DEFAULT_SE_VOLUME;
             seAudio.play().catch(() => {});
         }
 
@@ -2079,7 +2081,7 @@
             if (tip && typeof tip.bgmVolume === "number") {
                 tipsBgmVolume = Math.max(0, Math.min(1, tip.bgmVolume));
             } else {
-                tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.25 : 1.0;
+                tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.20 : DEFAULT_BGM_VOLUME;
             }
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
@@ -2142,7 +2144,7 @@
         }
 
         function closeTips() {
-            tipsBgmVolume = 1.0;
+            tipsBgmVolume = DEFAULT_BGM_VOLUME;
             finishTipsVideoTransition(false);
             tipsModalEl.querySelectorAll("video").forEach((video) => {
                 video.pause();
@@ -2154,7 +2156,7 @@
             if (tipsBgmPauseActive) {
                 resumeBgmAfterTips();
             } else if (!isLoopCrossfading && tipsBgmResumeFadeTimer === null) {
-                activeBgmEl.volume = 1.0;
+                activeBgmEl.volume = DEFAULT_BGM_VOLUME;
             }
             updateNavButtons();
         }

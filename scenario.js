@@ -104,7 +104,7 @@ const TIPS_DICT = {
         title: "ハキハキとした感じの良い娘さん",
         body: "麻生しおり。渋谷中央署に勤める女性刑事。雨宮桂馬の先輩。しっかり者でよく気が利く。こんな先輩が職場にいたらいいのに",
         imageUrl: "./assets/movies/tips02.mp4",
-        bgmVolume: 0.3,
+        bgmMute: true,
         videoTransitionToTips: true,
         bgLoop: false
     },
@@ -158,7 +158,7 @@ const TIPS_DICT = {
         title: "米軍かぶれの変人",
         body: "パトリック・ダンディ。年齢不詳の中年男。自称「アメリカ空軍パイロットで貴族」。うさんくさ～",
         imageUrl: "./assets/movies/tips10.mp4",
-        bgmVolume: 0.1,
+        bgmMute: true,
         videoTransitionToTips: true,
         bgLoop: false
     },
