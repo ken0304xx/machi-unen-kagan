@@ -90,7 +90,10 @@ const TIPS_DICT = {
     "コンビニ": {
         title: "コンビニ",
         body: "円山町『生活彩花』。本日より５日間、ぶっ通し耐久バイトの渡部英明がお客様をニコニコお迎えしている",
-        imageUrl: "./assets/images/tips08.png"
+        imageUrl: "./assets/movies/tips08.mp4",
+        bgmMute: true,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "一攫千金": {
         title: "一攫千金（いっかくせんきん）",
@@ -152,7 +155,10 @@ const TIPS_DICT = {
     "女": {
         title: "女",
         body: "小糸亜弓。緑山学院高校の体育教師。独身。恋多き乙女……",
-        imageUrl: "./assets/images/tips09.png"
+        imageUrl: "./assets/movies/tips09.mp4",
+        bgmMute: true,
+        videoTransitionToTips: true,
+        bgLoop: false
     },
     "米軍かぶれの変人": {
         title: "米軍かぶれの変人",
