@@ -269,6 +269,74 @@
             cursor: default;
         }
 
+        #start-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 18px 24px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: rgba(0, 0, 0, 0.94);
+        }
+        #start-screen h1,
+        #start-screen h2,
+        #start-screen p {
+            margin: 0;
+        }
+        #start-screen h1 {
+            font-size: clamp(18px, 2.4vw, 28px);
+        }
+        #start-screen h2 {
+            margin-top: 6px;
+            font-size: clamp(16px, 2vw, 22px);
+        }
+        #start-notice {
+            font-size: clamp(13px, 1.6vw, 17px);
+            line-height: 1.5;
+        }
+        #start-notice ul {
+            margin: 2px 0 0;
+            padding-left: 1.5em;
+        }
+        #chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .scenario-chapter-group h3 {
+            margin: 0 0 4px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffd54f;
+            font-size: clamp(15px, 1.8vw, 19px);
+        }
+        .scenario-chapter-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px 18px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        #chapter-list a {
+            color: #9ff2ff;
+            font-size: clamp(13px, 1.6vw, 17px);
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+        #chapter-list a:focus-visible {
+            outline: 2px solid #ffd54f;
+            outline-offset: 2px;
+        }
+        @media (max-width: 600px) {
+            .scenario-chapter-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* 暗転＋薄緑文字のTIPS表示（#stage内に収め、#app/#text-screenと同じ幅・余白・上詰め） */
         #tips-modal {
             display: none;
@@ -363,7 +431,7 @@
     <div id="scroll-spacer"></div>
 
     <div id="layout-wrapper">
-        <button class="side-nav-btn" id="prev-btn" onclick="prevPage()">戻る</button>
+        <button class="side-nav-btn" id="prev-btn" onclick="prevPage()" disabled>戻る</button>
 
         <div id="stage">
             <div id="bg-container"></div>
@@ -380,6 +448,19 @@
                 </div>
             </div>
 
+            <section id="start-screen" aria-labelledby="start-title">
+                <h1 id="start-title">サウンドノベル 街 雲煙過眼</h1>
+                <div id="start-notice">
+                    <p>プレイ時には以下を実施する。</p>
+                    <ul>
+                        <li>キャッシュクリアー実施する</li>
+                        <li>通知オフの表示</li>
+                    </ul>
+                </div>
+                <h2>チャプター一覧</h2>
+                <div id="chapter-list"></div>
+            </section>
+
             <div id="tips-modal" onclick="closeTips()">
                 <div id="tips-card" onclick="event.stopPropagation()">
                     <div id="tips-body">
@@ -390,7 +471,7 @@
             </div>
         </div>
 
-        <button class="side-nav-btn" id="next-btn">進む</button>
+        <button class="side-nav-btn" id="next-btn" disabled>進む</button>
     </div>
 
     <script>
@@ -398,6 +479,8 @@
         let currentDisplayPageIndex = 0;
         let visibleChunkCount = 1;
         let isScenarioInitialized = false;
+        let isScenarioStarted = false;
+        let scenario1SceneCount = 0;
 
         const isSoundOn = true;
         let currentBgmSrc = "";
@@ -645,6 +728,8 @@
         const storyTextEl = document.getElementById("story-text");
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
+        const startScreenEl = document.getElementById("start-screen");
+        const chapterListEl = document.getElementById("chapter-list");
         const tipsModalEl = document.getElementById("tips-modal");
 
         // メディア先読み管理（画像・動画の重複通信を防止）
@@ -1154,10 +1239,83 @@
         }
 
         function showFatalError(message) {
+            startScreenEl.style.display = "none";
             storyTextEl.textContent = message;
             prevBtn.disabled = true;
             nextBtn.disabled = true;
         }
+
+        function renderChapterLinks() {
+            const scenarioList = getGlobalScenario();
+            if (!Array.isArray(scenarioList)) return;
+
+            const seenChapters = new Set();
+            chapterListEl.textContent = "";
+
+            const groups = [
+                { label: "scenario", start: 0, end: scenario1SceneCount },
+                { label: "scenario2", start: scenario1SceneCount, end: scenarioList.length }
+            ];
+
+            groups.forEach(({ label, start, end }) => {
+                const section = document.createElement("section");
+                section.className = "scenario-chapter-group";
+
+                const heading = document.createElement("h3");
+                heading.textContent = label;
+                section.appendChild(heading);
+
+                const list = document.createElement("ul");
+                list.className = "scenario-chapter-list";
+                for (let sceneIndex = start; sceneIndex < end; sceneIndex++) {
+                    const scene = scenarioList[sceneIndex];
+                    const chapter = scene && typeof scene.chapter === "string" ? scene.chapter.trim() : "";
+                    if (!chapter || seenChapters.has(chapter)) continue;
+                    seenChapters.add(chapter);
+
+                    const item = document.createElement("li");
+                    const link = document.createElement("a");
+                    link.href = "#";
+                    link.dataset.sceneIndex = String(sceneIndex);
+                    link.textContent = chapter;
+                    item.appendChild(link);
+                    list.appendChild(item);
+                }
+
+                if (list.childElementCount > 0) {
+                    section.appendChild(list);
+                    chapterListEl.appendChild(section);
+                }
+            });
+        }
+
+        function startScenarioAtScene(sceneIndex) {
+            const pageIndex = displayPages.findIndex(page => page.sceneIndex === sceneIndex);
+            if (pageIndex < 0) {
+                showFatalError("選択したチャプターの開始ページが見つかりませんでした。");
+                return;
+            }
+
+            isScenarioStarted = true;
+            startScreenEl.style.display = "none";
+            loadDisplayPage(pageIndex, true);
+        }
+
+        chapterListEl.addEventListener("click", (event) => {
+            const link = event.target instanceof Element
+                ? event.target.closest("a[data-scene-index]")
+                : null;
+            if (!link) return;
+
+            event.preventDefault();
+            const sceneIndex = Number(link.dataset.sceneIndex);
+            if (!Number.isInteger(sceneIndex)) {
+                showFatalError("チャプターリンクが不正です。");
+                return;
+            }
+
+            startScenarioAtScene(sceneIndex);
+        });
 
         function getGlobalScenario() {
             if (Array.isArray(window.SCENARIO)) return window.SCENARIO;
@@ -2312,36 +2470,23 @@
             });
         }
 
-        function mergeLoadedScenarios(isPage2) {
+        function mergeLoadedScenarios() {
             const s1 = getGlobalScenario();
             const s2 = getGlobalScenario2();
+            scenario1SceneCount = Array.isArray(s1) ? s1.length : 0;
 
-            if (isPage2) {
-                if (Array.isArray(s2)) {
-                    window.SCENARIO = s2;
-                } else if (!Array.isArray(window.SCENARIO) && Array.isArray(s1)) {
-                    window.SCENARIO = s1;
-                }
-            } else {
-                if (Array.isArray(s1) && Array.isArray(s2)) {
-                    window.SCENARIO = [...s1, ...s2];
-                } else if (Array.isArray(s1)) {
-                    window.SCENARIO = s1;
-                } else if (Array.isArray(s2)) {
-                    window.SCENARIO = s2;
-                }
+            if (Array.isArray(s1) && Array.isArray(s2)) {
+                window.SCENARIO = [...s1, ...s2];
+            } else if (Array.isArray(s1)) {
+                window.SCENARIO = s1;
+            } else if (Array.isArray(s2)) {
+                window.SCENARIO = s2;
             }
 
             for (const key of ["SE_DICT", "BGM_DICT", "TIPS_DICT"]) {
                 const base = getDictValue(key);
                 const extra = getDictValue(key + "2");
-                if (isPage2) {
-                    window[key] = Object.assign(
-                        {},
-                        base && typeof base === "object" ? base : {},
-                        extra && typeof extra === "object" ? extra : {}
-                    );
-                } else if (base && typeof base === "object") {
+                if (base && typeof base === "object") {
                     window[key] = extra && typeof extra === "object" ? Object.assign({}, base, extra) : base;
                 } else if (extra && typeof extra === "object") {
                     window[key] = extra;
@@ -2352,13 +2497,12 @@
         async function initScenarioApp(preserveSceneIndex = 0, resetToStart = true) {
             try {
                 if (!isScenarioInitialized) {
-                    const isPage2 = new URLSearchParams(location.search).get("page") === "2";
                     const targets = ["./scenario.js", "./scenario2.js"];
                     const results = {};
                     for (const file of targets) {
                         results[file] = await loadScriptSequential(file);
                     }
-                    mergeLoadedScenarios(isPage2);
+                    mergeLoadedScenarios();
                     isScenarioInitialized = true;
 
                     const scenarioList = getGlobalScenario();
@@ -2372,6 +2516,12 @@
                 }
 
                 rebuildDisplayPages(preserveSceneIndex);
+                if (!isScenarioStarted) {
+                    renderChapterLinks();
+                    startScreenEl.style.display = "flex";
+                    return;
+                }
+
                 const startPageIndex = resetToStart ? 0 : currentDisplayPageIndex;
                 loadDisplayPage(startPageIndex, true);
             } catch (err) {
@@ -2385,7 +2535,9 @@
                 nudgeAddressBar();
                 const currentSceneIdx = displayPages[currentDisplayPageIndex]?.sceneIndex ?? 0;
                 rebuildDisplayPages(currentSceneIdx);
-                loadDisplayPage(currentDisplayPageIndex, true);
+                if (isScenarioStarted) {
+                    loadDisplayPage(currentDisplayPageIndex, true);
+                }
             }, 250);
         });
 
@@ -2393,7 +2545,9 @@
             nudgeAddressBar();
             const currentSceneIdx = displayPages[currentDisplayPageIndex]?.sceneIndex ?? 0;
             rebuildDisplayPages(currentSceneIdx);
-            loadDisplayPage(currentDisplayPageIndex, true);
+            if (isScenarioStarted) {
+                loadDisplayPage(currentDisplayPageIndex, true);
+            }
         });
 
         initScenarioApp(0, true);
