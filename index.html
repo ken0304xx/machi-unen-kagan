@@ -245,28 +245,70 @@
 
         /* ステージ外の左右に配置するナビゲーションボタン */
         .side-nav-btn {
-            background: rgba(15, 18, 24, 0.9);
-            color: #fff;
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            padding: 18px 10px;
-            font-size: 14px;
-            font-weight: bold;
-            writing-mode: vertical-rl;
-            text-orientation: upright;
-            letter-spacing: 0.15em;
+            width: clamp(38px, 5vw, 64px);
+            height: clamp(38px, 5vw, 64px);
+            padding: 0;
+            background: linear-gradient(145deg, rgba(42, 48, 58, 0.96), rgba(10, 12, 16, 0.96));
+            color: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-radius: 50%;
+            box-shadow:
+                0 8px 22px rgba(0, 0, 0, 0.46),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            font-family: "Segoe UI Symbol", "Yu Gothic", sans-serif;
+            font-size: clamp(30px, 4vw, 48px);
+            font-weight: 300;
+            line-height: 1;
             cursor: pointer;
             flex-shrink: 0;
-            height: min(65%, 360px);
             display: flex;
             align-items: center;
             justify-content: center;
+            transition:
+                transform 160ms ease,
+                border-color 160ms ease,
+                background 160ms ease,
+                box-shadow 160ms ease,
+                opacity 160ms ease;
+        }
+        .side-nav-btn:hover:not(:disabled) {
+            transform: scale(1.08);
+            border-color: rgba(255, 255, 255, 0.82);
+            background: linear-gradient(145deg, rgba(68, 76, 88, 0.98), rgba(18, 21, 27, 0.98));
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.52),
+                0 0 18px rgba(255, 255, 255, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.24);
         }
         .side-nav-btn:active {
-            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.22);
         }
         .side-nav-btn:disabled {
-            opacity: 0.25;
+            opacity: 0.18;
             cursor: default;
+            box-shadow: none;
+        }
+        .side-nav-btn:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.88);
+            outline-offset: 4px;
+        }
+        .nav-symbol {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+        }
+        .nav-symbol::before {
+            content: "";
+            width: clamp(12px, 1.4vw, 18px);
+            height: clamp(12px, 1.4vw, 18px);
+            background: currentColor;
+            clip-path: polygon(35% 0, 100% 50%, 35% 100%, 0 100%, 65% 50%, 0 0);
+        }
+        #prev-btn .nav-symbol::before {
+            clip-path: polygon(65% 0, 100% 0, 35% 50%, 100% 100%, 65% 100%, 0 50%);
         }
 
         #start-screen {
@@ -431,7 +473,9 @@
     <div id="scroll-spacer"></div>
 
     <div id="layout-wrapper">
-        <button class="side-nav-btn" id="prev-btn" onclick="prevPage()" disabled>戻る</button>
+        <button class="side-nav-btn" id="prev-btn" onclick="prevPage()" aria-label="戻る" title="戻る" disabled>
+            <span class="nav-symbol" aria-hidden="true"></span>
+        </button>
 
         <div id="stage">
             <div id="bg-container"></div>
@@ -471,7 +515,9 @@
             </div>
         </div>
 
-        <button class="side-nav-btn" id="next-btn" disabled>進む</button>
+        <button class="side-nav-btn" id="next-btn" aria-label="進む" title="進む" disabled>
+            <span class="nav-symbol" aria-hidden="true"></span>
+        </button>
     </div>
 
     <script>
@@ -521,8 +567,19 @@
         const bgVideo = document.getElementById("bg-video");
         const rainCanvas = document.getElementById("rain-canvas");
         bgVideo.loop = false;
+        let bgVideoAutoNextTriggered = false;
         bgVideo.addEventListener("ended", () => {
             if (bgVideo.loop) return;
+            const scenarioList = getGlobalScenario();
+            const page = displayPages[currentDisplayPageIndex];
+            const scene = scenarioList && page ? scenarioList[page.sceneIndex] : null;
+
+            if (scene && scene.bgVideoAutoNext === true && !bgVideoAutoNextTriggered) {
+                bgVideoAutoNextTriggered = true;
+                nextPage();
+                return;
+            }
+
             if (!Number.isNaN(bgVideo.duration) && isFinite(bgVideo.duration) && bgVideo.duration > 0) {
                 bgVideo.currentTime = Math.max(0, bgVideo.duration - 0.001);
             }
@@ -1913,6 +1970,25 @@
             return Boolean(scene && scene.scroll === "none");
         }
 
+        function applyTextAlignment(scene) {
+            const horizontalAlign =
+                scene?.textAlign ??
+                scene?.textHorizontalAlign ??
+                scene?.horizontalAlign ??
+                "left";
+            const verticalAlign =
+                scene?.textVerticalAlign ??
+                scene?.verticalAlign ??
+                "flex-start";
+            const normalizedVerticalAlign =
+                verticalAlign === "middle" ? "center" : verticalAlign;
+            const normalizedHorizontalAlign =
+                horizontalAlign === "justify" ? "justify" : horizontalAlign;
+
+            storyTextEl.style.textAlign = normalizedHorizontalAlign;
+            textScreenEl.style.justifyContent = normalizedVerticalAlign;
+        }
+
         function applyNoScrollFitMode(scene) {
             if (isScrollDisabled(scene)) {
                 stageEl.classList.add("no-scroll-fit");
@@ -1950,12 +2026,14 @@
             const visibleChunks = page.chunks.slice(0, visibleChunkCount);
             visibleChunks.forEach(prefetchTipsInText);
             const activeText = visibleChunks.join("");
+            const scenarioList = getGlobalScenario();
+            const scene = scenarioList ? scenarioList[page.sceneIndex] : null;
 
             const isAutoPageTurnPoint =
                 visibleChunkCount === page.chunks.length &&
                 currentDisplayPageIndex < displayPages.length - 1;
 
-            if (isAutoPageTurnPoint) {
+            if (isAutoPageTurnPoint && scene?.hidePageTurnIcon !== true) {
                 storyTextEl.innerHTML = appendPageTurnIconToText(activeText);
             } else {
                 storyTextEl.innerHTML = formatTipsHtml(activeText);
@@ -1974,6 +2052,33 @@
         function resetBgFadeOut() {
             bgContainer.classList.remove("bg-fade-out");
             bgContainer.style.opacity = "1";
+        }
+
+        const BG_FADE_IN_MS = 600;
+
+        function applyBgFadeIn(scene) {
+            if (!scene || scene.bgFadeIn !== true) return;
+
+            bgContainer.classList.remove("bg-fade-out");
+            bgContainer.style.transition = "none";
+            bgContainer.style.opacity = "0";
+            hideFrontLayerImmediate();
+
+            if (isMovieBgType(scene.bgType) && scene.bgValue) {
+                bgVideo.style.transition = "none";
+                bgVideo.style.opacity = "0";
+            }
+
+            void bgContainer.offsetWidth;
+
+            bgContainer.style.transition = `opacity ${BG_FADE_IN_MS}ms ease`;
+            bgContainer.style.opacity = "1";
+
+            if (isMovieBgType(scene.bgType) && scene.bgValue) {
+                void bgVideo.offsetWidth;
+                bgVideo.style.transition = `opacity ${BG_FADE_IN_MS}ms ease`;
+                bgVideo.style.opacity = "1";
+            }
         }
 
         function applySceneMedia(scene, {
@@ -2055,6 +2160,10 @@
                 }
             }
 
+            if (!preserveSceneBg) {
+                applyBgFadeIn(scene);
+            }
+
             if (preserveSceneBgm) return;
 
             const loopCrossfade = isSceneLoopCrossfadeEnabled(scene);
@@ -2081,6 +2190,7 @@
             if (!Array.isArray(scenarioList)) return;
             if (pageIndex < 0 || pageIndex >= displayPages.length) return;
             currentDisplayPageIndex = pageIndex;
+            bgVideoAutoNextTriggered = false;
 
             const page = displayPages[currentDisplayPageIndex];
             const scene = scenarioList[page.sceneIndex];
@@ -2091,6 +2201,8 @@
 
             visibleChunkCount = startAtFirstChunk ? 1 : page.chunks.length;
 
+            clearAutoNextTimer();
+            applyTextAlignment(scene);
             renderCurrentChunks();
             applySceneMedia(scene, {
                 restoreSceneBgm: fromBack,
@@ -2098,6 +2210,14 @@
                 preserveSceneBgm: isSameSceneContinuation,
                 preserveSceneBg: isSameSceneContinuation
             });
+
+            if (scene && Number.isFinite(Number(scene.autoNextDelay))) {
+                const delaySeconds = Math.max(0, Number(scene.autoNextDelay));
+                autoNextTimer = setTimeout(() => {
+                    autoNextTimer = null;
+                    nextPage();
+                }, delaySeconds * 1000);
+            }
 
             if (!fromBack) {
                 triggerNewlyVisibleChunks(currentDisplayPageIndex, 0, visibleChunkCount, {
@@ -2128,7 +2248,15 @@
 
         const BG_FADE_OUT_MS = 600;
         let bgFadeOutTimer = null;
+        let autoNextTimer = null;
         let isBgFadingOut = false;
+
+        function clearAutoNextTimer() {
+            if (autoNextTimer !== null) {
+                clearTimeout(autoNextTimer);
+                autoNextTimer = null;
+            }
+        }
 
         function clearBgFadeOutTimer() {
             if (bgFadeOutTimer !== null) {
@@ -2160,6 +2288,7 @@
             nudgeAddressBar();
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
+            clearAutoNextTimer();
 
             if (isTipsOpen()) {
                 closeTips();
@@ -2182,6 +2311,10 @@
                 nextBtn.disabled = true;
                 bgContainer.classList.add("bg-fade-out");
                 bgContainer.style.opacity = "0";
+                if (bgVideo.style.display !== "none") {
+                    bgVideo.style.transition = `opacity ${BG_FADE_OUT_MS}ms ease`;
+                    bgVideo.style.opacity = "0";
+                }
 
                 bgFadeOutTimer = setTimeout(() => {
                     bgFadeOutTimer = null;
@@ -2198,6 +2331,7 @@
             nudgeAddressBar();
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
+            clearAutoNextTimer();
 
             clearBgFadeOutTimer();
             resetBgFadeOut();
