@@ -238,7 +238,9 @@ const SCENARIO = [
     {
         chapter: "オープニング",
         text: "",
+        bgDarken: false,
         scroll: "none",
+        bgValue: "./assets/images/jpg/hachi.jpg", 
         bgm: "夜明けのうた"
     }, 
     {

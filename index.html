@@ -864,7 +864,9 @@
             const isMovie = isMovieBgType(scene.bgType);
             if (isMovie && scene.bgValue) {
                 videos.push(String(scene.bgValue).trim());
-            } else if (scene.bgType === "image" && scene.bgValue) {
+            } else if ((scene.bgType === "image" ||
+                (!scene.bgType && /\.(?:jpe?g|png|gif|webp|bmp|avif)(?:[?#].*)?$/i.test(String(scene.bgValue || "").trim()))) &&
+                scene.bgValue) {
                 const parsed = parseBgValue(scene.bgValue);
                 if (parsed.url) images.push(parsed.url);
             }
@@ -1289,10 +1291,23 @@
             return `url('${pngPath}'), url('${jpegPath}')`;
         }
 
+        function applyBgOverlay(scene) {
+            if (!scene) return;
+
+            const overlayOpacity = scene.bgDarken === false
+                ? 0
+                : (typeof scene.bgOverlayOpacity === "number" ? scene.bgOverlayOpacity : 0.25);
+            const bgOverlay = document.getElementById("bg-overlay");
+            if (bgOverlay) {
+                bgOverlay.style.background = `rgba(0, 0, 0, ${Math.max(0, Math.min(1, overlayOpacity))})`;
+            }
+        }
+
         function setBgContainerImageImmediate(imageUrl, scene = null) {
             const noScroll = isScrollDisabled(scene);
             bgContainer.style.background = noScroll ? "#050505" : "";
             bgContainer.style.backgroundImage = getBackgroundImageCss(imageUrl);
+            applyBgOverlay(scene);
         }
 
         function showFatalError(message) {
@@ -2093,13 +2108,17 @@
             }
             rainController.applyScene(scene);
             resetBgFadeOut();
+            applyBgOverlay(scene);
             const isMovie = isMovieBgType(scene.bgType);
+            const isImplicitImage = !isMovie && !scene.bgType &&
+                /\.(?:jpe?g|png|gif|webp|bmp|avif)(?:[?#].*)?$/i.test(String(scene.bgValue || "").trim());
+            const isImage = scene.bgType === "image" || isImplicitImage;
             const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
             const shouldMovieLoop = Boolean(isMovie && isMovieLoopEnabled(scene));
-            const parsedBg = (!isMovie && scene.bgType === "image")
+            const parsedBg = (!isMovie && isImage)
                 ? parseBgValue(scene.bgValue)
                 : { url: scene.bgValue || "", durationMs: DEFAULT_BG_FADE_MS };
-            const effectiveBgValue = (!isMovie && scene.bgType === "image")
+            const effectiveBgValue = (!isMovie && isImage)
                 ? parsedBg.url
                 : scene.bgValue;
 
@@ -2124,7 +2143,7 @@
                     bgVideo.currentTime = 0;
                     bgVideo.play().catch(() => {});
                     restartPanAnimation(scene);
-                } else if (scene.bgType === "image" && effectiveBgValue) {
+                } else if (isImage && effectiveBgValue) {
                     bgVideo.loop = false;
                     fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: true });
                 } else {
@@ -2136,16 +2155,16 @@
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
                 }
 
-                lastBgType = scene.bgType;
+                lastBgType = isMovie ? "movie" : isImage ? "image" : scene.bgType;
                 lastBgValue = effectiveBgValue;
                 lastUseMovieAudio = useMovieAudio;
                 lastMovieLoop = shouldMovieLoop;
-            } else if (!preserveSceneBg && (isMovie || scene.bgType === "image")) {
+            } else if (!preserveSceneBg && (isMovie || isImage)) {
                 if (isMovie && effectiveBgValue) {
                     applyNoScrollFitMode(scene);
                     showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
                     bgVideo.play().catch(() => {});
-                } else if (scene.bgType === "image" && effectiveBgValue) {
+                } else if (isImage && effectiveBgValue) {
                     if (forceApplyBg && parsedBg.durationMs > 0) {
                         fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });
                     } else if (forceApplyBg) {
