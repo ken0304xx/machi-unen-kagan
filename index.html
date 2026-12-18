@@ -2338,6 +2338,7 @@
                 bgFadeOutTimer = setTimeout(() => {
                     bgFadeOutTimer = null;
                     isBgFadingOut = false;
+                    hideBgVideoImmediate();
                     loadDisplayPage(currentDisplayPageIndex + 1, true, { fromBack: false });
                 }, BG_FADE_OUT_MS);
                 return;
