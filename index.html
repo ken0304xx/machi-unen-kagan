@@ -480,7 +480,7 @@
         <div id="stage">
             <div id="bg-container"></div>
             <div id="bg-front-layer"></div>
-            <video id="bg-video" playsinline webkit-playsinline></video>
+            <video id="bg-video" autoplay playsinline></video>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player"></audio>
@@ -567,6 +567,12 @@
         const bgVideo = document.getElementById("bg-video");
         const rainCanvas = document.getElementById("rain-canvas");
         bgVideo.loop = false;
+        let bgVideoWaitingForFirstFrame = false;
+        bgVideo.addEventListener("playing", () => {
+            if (!bgVideoWaitingForFirstFrame) return;
+            bgVideoWaitingForFirstFrame = false;
+            bgVideo.style.visibility = "";
+        });
         let bgVideoAutoNextTriggered = false;
         bgVideo.addEventListener("ended", () => {
             if (bgVideo.loop) return;
@@ -1259,13 +1265,16 @@
             clearVideoFadeTimers();
             bgVideo.style.transition = "none";
             bgVideo.style.opacity = "0";
+            bgVideo.style.visibility = "";
             bgVideo.style.display = "none";
+            bgVideoWaitingForFirstFrame = false;
             bgVideo.pause();
             bgVideo.muted = true;
         }
 
         function showBgVideoImmediate({ loop = false, muted = true } = {}) {
             clearVideoFadeTimers();
+            bgVideo.preload = "auto";
             bgVideo.loop = loop;
             bgVideo.muted = muted;
             bgVideo.style.transition = "none";
@@ -2137,11 +2146,19 @@
                     bgContainer.style.background = "#000";
                     showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
                     if (bgVideo.getAttribute("src") !== effectiveBgValue) {
+                        bgVideoWaitingForFirstFrame = true;
+                        bgVideo.style.visibility = "hidden";
                         bgVideo.src = effectiveBgValue;
                         bgVideo.load();
                     }
                     bgVideo.currentTime = 0;
-                    bgVideo.play().catch(() => {});
+                    bgVideo.play().catch((error) => {
+                        if (bgVideoWaitingForFirstFrame) {
+                            bgVideoWaitingForFirstFrame = false;
+                            bgVideo.style.visibility = "";
+                        }
+                        console.error("Background video playback failed:", error);
+                    });
                     restartPanAnimation(scene);
                 } else if (isImage && effectiveBgValue) {
                     bgVideo.loop = false;
@@ -2416,7 +2433,6 @@
                         videoEl.loop = shouldTransitionVideo ? false : tip.bgLoop !== false;
                         videoEl.muted = false;
                         videoEl.playsInline = true;
-                        videoEl.setAttribute("webkit-playsinline", "");
                         videoEl.preload = "auto";
                         videoEl.setAttribute("aria-hidden", "true");
                         if (shouldTransitionVideo) {
