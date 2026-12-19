@@ -480,7 +480,7 @@
         <div id="stage">
             <div id="bg-container"></div>
             <div id="bg-front-layer"></div>
-            <video id="bg-video" autoplay playsinline></video>
+            <video id="bg-video" autoplay playsinline webkit-playsinline></video>
             <div id="bg-overlay"></div>
             <canvas id="rain-canvas"></canvas>
             <audio id="bgm-player"></audio>
@@ -2416,6 +2416,7 @@
                         videoEl.loop = shouldTransitionVideo ? false : tip.bgLoop !== false;
                         videoEl.muted = false;
                         videoEl.playsInline = true;
+                        videoEl.setAttribute("webkit-playsinline", "");
                         videoEl.preload = "auto";
                         videoEl.setAttribute("aria-hidden", "true");
                         if (shouldTransitionVideo) {
