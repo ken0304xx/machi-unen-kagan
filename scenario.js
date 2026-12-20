@@ -110,7 +110,7 @@ const TIPS_DICT = {
     },
     "ニヤけたヤサ男": {
         title: "デューク浜地",
-        body: "キザなスター俳優。",
+        body: "大根信太（おおね　しんた）。40才。本名は公表しておらず、年齢も詐称している。キザで大仰な演技がトレードマークで、トレンディドラマに出演してトップスターになった。市川はその演技を全く買ってない。",
         imageUrl: "./assets/movies/tips23.mp4",
         bgmMute: true,
         videoTransitionToTips: true,
