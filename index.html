@@ -2220,6 +2220,47 @@
             return scene.loop === true || scene.bgLoop === true;
         }
 
+        let bgVideoPauseAtStartHandler = null;
+
+        function clearBgVideoPauseAtStart() {
+            if (bgVideoPauseAtStartHandler) {
+                bgVideo.removeEventListener("loadeddata", bgVideoPauseAtStartHandler);
+                bgVideoPauseAtStartHandler = null;
+            }
+        }
+
+        function applyBgVideoStart(scene) {
+            clearBgVideoPauseAtStart();
+
+            if (!scene || scene.bgVideoStart === "play") {
+                bgVideo.currentTime = 0;
+                bgVideo.play().catch(() => {});
+                return;
+            }
+
+            if (scene.bgVideoStart !== "pause") {
+                bgVideo.play().catch(() => {});
+                return;
+            }
+
+            bgVideo.pause();
+            bgVideo.currentTime = 0;
+
+            bgVideoPauseAtStartHandler = () => {
+                bgVideo.pause();
+                if (bgVideo.currentTime !== 0) {
+                    bgVideo.currentTime = 0;
+                }
+                clearBgVideoPauseAtStart();
+            };
+
+            if (bgVideo.readyState >= 2) {
+                bgVideoPauseAtStartHandler();
+            } else {
+                bgVideo.addEventListener("loadeddata", bgVideoPauseAtStartHandler, { once: true });
+            }
+        }
+
         function resetBgFadeOut() {
             bgContainer.classList.remove("bg-fade-out");
             bgContainer.style.opacity = "1";
@@ -2298,14 +2339,20 @@
                         bgVideo.src = effectiveBgValue;
                         bgVideo.load();
                     }
-                    bgVideo.currentTime = 0;
-                    bgVideo.play().catch((error) => {
-                        if (bgVideoWaitingForFirstFrame) {
-                            bgVideoWaitingForFirstFrame = false;
-                            bgVideo.style.visibility = "";
-                        }
-                        console.error("Background video playback failed:", error);
-                    });
+                    if (scene.bgVideoStart === "pause") {
+                        bgVideoWaitingForFirstFrame = false;
+                        bgVideo.style.visibility = "";
+                        applyBgVideoStart(scene);
+                    } else {
+                        bgVideo.currentTime = 0;
+                        bgVideo.play().catch((error) => {
+                            if (bgVideoWaitingForFirstFrame) {
+                                bgVideoWaitingForFirstFrame = false;
+                                bgVideo.style.visibility = "";
+                            }
+                            console.error("Background video playback failed:", error);
+                        });
+                    }
                     restartPanAnimation(scene);
                 } else if (isImage && effectiveBgValue) {
                     bgVideo.loop = false;
@@ -2327,7 +2374,11 @@
                 if (isMovie && effectiveBgValue) {
                     applyNoScrollFitMode(scene);
                     showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
-                    bgVideo.play().catch(() => {});
+                    if (scene.bgVideoStart) {
+                        applyBgVideoStart(scene);
+                    } else {
+                        bgVideo.play().catch(() => {});
+                    }
                 } else if (isImage && effectiveBgValue) {
                     if (forceApplyBg && parsedBg.durationMs > 0) {
                         fadeOutFrontAndStartBackScroll(effectiveBgValue, parsedBg.durationMs, scene, { resetScroll: false });

@@ -659,9 +659,10 @@ const SCENARIO2 = [
     {
         chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
         text: "「ぎゃあ!!」\n同時に若者は腰をヌカした。\n蒲団の中には、[[本モノの大ワニ]]が寝そべっていた。\n「ワッ……ワニ治郎さんッ……!?」\n若者の声は完全にウラ返っている。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/203110.jpg",
+        bgType: "movie",
         scroll: "none",
+        bgValue: "./assets/movies/wani.mp4",
+        bgVideoStart: "pause",
         bgm: "まずい"
     },
     {
@@ -672,6 +673,7 @@ const SCENARIO2 = [
         bgValue: "./assets/movies/wani.mp4",
         useMovieAudio: true,
         bgVideoAutoNext: true,
+        bgVideoStart: "play",
         bgm: "まずい"
     },
     {
@@ -720,9 +722,10 @@ const SCENARIO2 = [
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「閣下、ところで、そろそろ商談に」\n「雲は友、雲は師、はたまた雲は天才だ」\n「はあ……」\n「変化自在。雲は自在に姿を変える。念を通じれば、馬にも、牛にもなる」\n「は」若者はまたぽかんと口をあけた。\nこの男はマヌケ面が得意のようだ。\n「然して、雲を自在詩人という。見るか？」\n返事も待たず、老人は天を睨みつけた。\n「何がいい？」\n「へ？」\n「お主の好きな、動物だ」\n「は……あの、ワニで」\n若者は咄嗟にゴマをすった。\n「ばふ、ばふ……こやつ、世辞をいう」\n老人は呼吸を整えた。\n「見ておれ。まず、ワニだ」\n「ハイ……」\nある雲をとらえ、老人はそれへ眼力を飛ばした。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/203150.jpg",
+        bgType: "movie",
         scroll: "none",
+        bgValue: "./assets/movies/cloud1.mp4",
+        bgVideoStart: "pause",
         bgm: "ワニ次郎"
     },
     {
@@ -733,6 +736,7 @@ const SCENARIO2 = [
         bgValue: "./assets/movies/cloud1.mp4",
         bgVideoAutoNext: true,
         useMovieAudio: true,
+        bgVideoStart: "play",
         bgm: ""
     },
     {
@@ -753,9 +757,10 @@ const SCENARIO2 = [
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "「[[紆余曲折]]。わかればよい」\n老人はワニっと笑った。\n「さあ、次は何をやる？」\n「えっ、まだやるんですか？」\n「キリンか、ゾウか。早くしろ」\n「ハイ、あの……では、キリンを」\n若者は無難な道を選んだ。「[[驚天動地]]。そこで待て」\n老人は別の雲へ眼力を飛ばした。",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/203150.jpg",
+        bgType: "movie",
         scroll: "none",
+        bgValue: "./assets/movies/cloud2.mp4",
+        bgVideoStart: "pause",
         bgm: "ワニ次郎"
     },
     {
@@ -766,6 +771,7 @@ const SCENARIO2 = [
         bgValue: "./assets/movies/cloud2.mp4",
         bgVideoAutoNext: true,
         useMovieAudio: true,
+        bgVideoStart: "play",
         bgm: ""
     },
     {
@@ -789,9 +795,10 @@ const SCENARIO2 = [
     {
         chapter: "PM03:00 - 海塚邸の庭（空の動物と雲遊び）",
         text: "10分ほどすると、雲は見事に形を変えた。",
-        bgType: "image",
+        bgType: "movie",
         scroll: "none",
-        bgValue: "./assets/images/jpg/203180.jpg",
+        bgValue: "./assets/movies/cloud3b.mp4",
+        bgVideoStart: "pause",
         bgm: "ワニ次郎"
     },
     {
@@ -800,6 +807,7 @@ const SCENARIO2 = [
         bgType: "movie",
         scroll: "none",
         bgValue: "./assets/movies/cloud3b.mp4",
+        bgVideoStart: "play",
         bgVideoAutoNext: true,
         useMovieAudio: true,
         bgm: ""
