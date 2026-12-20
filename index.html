@@ -602,9 +602,103 @@
         let tipsBgmFadeTimer = null;
         let tipsBgmResumeFadeTimer = null;
         let tipsBgmResumeLoopCrossfade = false;
+        let tipsBgmOverrideActive = false;
+        let tipsBgmScenarioSrc = "";
+        let tipsBgmScenarioTime = 0;
+        let tipsBgmScenarioLoopCrossfade = false;
 
         function getTipsAdjustedBgmVolume() {
             return tipsBgmVolume;
+        }
+
+        function startTipsBgmOverride(bgmName) {
+            const trimmed = (bgmName || "").trim();
+            if (!trimmed || tipsBgmOverrideActive) return;
+
+            const tipSrc = getBgmSource(trimmed);
+            if (!tipSrc) return;
+
+            tipsBgmOverrideActive = true;
+            tipsBgmScenarioSrc = currentBgmSrc;
+            tipsBgmScenarioTime = Number.isFinite(activeBgmEl.currentTime) ? activeBgmEl.currentTime : 0;
+            tipsBgmScenarioLoopCrossfade = activeLoopCrossfadeEnabled;
+
+            clearLoopFadeTimer();
+            stopStandbyBgm();
+            activeLoopCrossfadeEnabled = false;
+            syncBgmLoopMode();
+
+            activeBgmEl.pause();
+            currentBgmSrc = tipSrc;
+            activeBgmEl.src = tipSrc;
+            activeBgmEl.currentTime = 0;
+            activeBgmEl.loop = true;
+            activeBgmEl.volume = tipsBgmVolume;
+            activeBgmEl.play().catch(() => {});
+        }
+
+        function restoreTipsBgmOverride() {
+            if (!tipsBgmOverrideActive) return;
+
+            clearLoopFadeTimer();
+            if (!tipsBgmScenarioSrc) {
+                stopStandbyBgm();
+                activeBgmEl.pause();
+                currentBgmSrc = "";
+                activeBgmEl.removeAttribute("src");
+                activeBgmEl.load();
+                activeLoopCrossfadeEnabled = false;
+                syncBgmLoopMode();
+                tipsBgmOverrideActive = false;
+                tipsBgmScenarioSrc = "";
+                tipsBgmScenarioTime = 0;
+                tipsBgmScenarioLoopCrossfade = false;
+                return;
+            }
+
+            const tipEl = activeBgmEl;
+            const scenarioEl = standbyBgmEl;
+            stopStandbyBgm();
+
+            isLoopCrossfading = true;
+            activeLoopCrossfadeEnabled = false;
+            currentBgmSrc = tipsBgmScenarioSrc;
+            scenarioEl.loop = !tipsBgmScenarioLoopCrossfade;
+            tipEl.loop = true;
+            scenarioEl.src = tipsBgmScenarioSrc;
+            scenarioEl.currentTime = tipsBgmScenarioTime;
+            scenarioEl.volume = 0;
+            scenarioEl.play().catch(() => {});
+
+            activeBgmEl = scenarioEl;
+            standbyBgmEl = tipEl;
+
+            const startVolume = tipEl.volume > 0.01 ? tipEl.volume : tipsBgmVolume;
+            const startTime = performance.now();
+            loopFadeTimer = setInterval(() => {
+                const progress = Math.min(1, (performance.now() - startTime) / BGM_STOP_FADE_MS);
+                tipEl.volume = startVolume * (1 - progress);
+                scenarioEl.volume = DEFAULT_BGM_VOLUME * progress;
+
+                if (progress >= 1) {
+                    clearInterval(loopFadeTimer);
+                    loopFadeTimer = null;
+                    isLoopCrossfading = false;
+                    tipEl.pause();
+                    tipEl.removeAttribute("src");
+                    tipEl.load();
+                    tipEl.volume = 0;
+                    scenarioEl.volume = DEFAULT_BGM_VOLUME;
+
+                    activeLoopCrossfadeEnabled = tipsBgmScenarioLoopCrossfade;
+                    syncBgmLoopMode();
+
+                    tipsBgmOverrideActive = false;
+                    tipsBgmScenarioSrc = "";
+                    tipsBgmScenarioTime = 0;
+                    tipsBgmScenarioLoopCrossfade = false;
+                }
+            }, 20);
         }
 
         function pauseBgmForTips() {
@@ -2412,6 +2506,9 @@
             } else {
                 tipsBgmVolume = Boolean(tip && tip.bgmMute === true) ? 0.25 : DEFAULT_BGM_VOLUME;
             }
+            if (tip && tip.bgm) {
+                startTipsBgmOverride(tip.bgm);
+            }
             ensureBgmPlaying();
             ensureMovieAudioPlaying();
             const titleEl = document.getElementById("tips-title");
@@ -2482,7 +2579,9 @@
             });
             tipsModalEl.style.display = "none";
             appEl.style.visibility = "";
-            if (tipsBgmPauseActive) {
+            if (tipsBgmOverrideActive) {
+                restoreTipsBgmOverride();
+            } else if (tipsBgmPauseActive) {
                 resumeBgmAfterTips();
             } else if (!isLoopCrossfading && tipsBgmResumeFadeTimer === null) {
                 activeBgmEl.volume = DEFAULT_BGM_VOLUME;

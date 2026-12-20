@@ -97,9 +97,10 @@ const TIPS_DICT2 = {
         title: "日曜日",
         body: "『七曜会』のリーダーである謎の美女。『七曜会』のメンバーは彼女に絶対服従。果てさて彼女の素性やいかに？",
         imageUrl: "./assets/movies/tips04.mp4",
-        bgmMute: true,
         videoTransitionToTips: true,
-        bgLoop: false
+        bgLoop: false,
+        bgmMute: true,
+        bgm: "氷の美女"
     },
     "孤雲野鶴": {
         title: "孤雲野鶴【こうんやかく】",

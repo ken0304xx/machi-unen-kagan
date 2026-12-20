@@ -54,7 +54,9 @@ const BGM_DICT = {
     "鳥の鳴き声（環境音）": "./assets/sounds/effects/birds_chirping.mp3",
     "電話の呼び出し音": "./assets/sounds/effects/call.mp3",
     "足音": "./assets/sounds/effects/footsteps.mp3",
-    "雨音": "./assets/sounds/effects/rain.mp3"
+    "雨音": "./assets/sounds/effects/rain.mp3",
+    "氷の美女": "./assets/sounds/bgm/ice_beauty.mp3",
+    "出会いと別れ": "./assets/sounds/bgm/deai_wakare.mp3",
 };
 
 const TIPS_DICT = {
@@ -185,7 +187,8 @@ const TIPS_DICT = {
         imageUrl: "./assets/movies/tips10.mp4",
         bgmMute: true,
         videoTransitionToTips: true,
-        bgLoop: false
+        bgLoop: false,
+        bgm: "出会いと別れ"
     },
     "鬼畜米英": {
         title: "鬼畜米英（きちくべいえい）",
