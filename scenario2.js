@@ -670,15 +670,15 @@ const SCENARIO2 = [
         scroll: "none",
         bgValue: "./assets/movies/wani.mp4",
         useMovieAudio: true,
+        bgVideoAutoNext: true,
         bgm: "まずい"
     },
     {
         chapter: "PM03:00 - 海塚邸（蒲団から本モノの大ワニ）",
         text: "大ワニは、ベタンと太い尻尾を一振りすると、どたどたた……と、ものすごいスピードで奥へ消えた。\nあとには、寝乱れた蒲団だけが残った。\n「ふう……ワ、ワニ治郎は、ワニだったノカ……!?」\n若者は呆然と見送っている。",
-        bgType: "movie",
+        bgType: "image",
         scroll: "none",
-        bgValue: "./assets/movies/wani.mp4",
-        useMovieAudio: true,
+        bgValue: "./assets/images/jpg/203115.jpg",
         bgm: "まずい"
     },
     {
