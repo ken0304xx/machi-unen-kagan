@@ -2424,14 +2424,6 @@
                 if (noScroll) {
                     applyNoScrollFitMode(scene);
                 }
-            } else if (preserveSceneBg && isMovie && effectiveBgValue && scene.bgVideoStart) {
-                applyNoScrollFitMode(scene);
-                showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
-                applyBgVideoStart(scene);
-                lastBgType = "movie";
-                lastBgValue = effectiveBgValue;
-                lastUseMovieAudio = useMovieAudio;
-                lastMovieLoop = shouldMovieLoop;
             }
 
             if (!preserveSceneBg) {
