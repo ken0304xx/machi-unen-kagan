@@ -1365,6 +1365,7 @@
 
         function hideBgVideoImmediate() {
             clearVideoFadeTimers();
+            clearBgVideoPauseAtStart();
             bgVideo.style.transition = "none";
             bgVideo.style.opacity = "0";
             bgVideo.style.visibility = "";
@@ -2221,11 +2222,22 @@
         }
 
         let bgVideoPauseAtStartHandler = null;
+        let bgVideoPauseAtStartFrameCallbackId = null;
+        let bgVideoPauseAtStartFallbackTimer = null;
 
         function clearBgVideoPauseAtStart() {
             if (bgVideoPauseAtStartHandler) {
-                bgVideo.removeEventListener("loadeddata", bgVideoPauseAtStartHandler);
+                bgVideo.removeEventListener("playing", bgVideoPauseAtStartHandler);
                 bgVideoPauseAtStartHandler = null;
+            }
+            if (bgVideoPauseAtStartFrameCallbackId !== null &&
+                typeof bgVideo.cancelVideoFrameCallback === "function") {
+                bgVideo.cancelVideoFrameCallback(bgVideoPauseAtStartFrameCallbackId);
+                bgVideoPauseAtStartFrameCallbackId = null;
+            }
+            if (bgVideoPauseAtStartFallbackTimer !== null) {
+                clearTimeout(bgVideoPauseAtStartFallbackTimer);
+                bgVideoPauseAtStartFallbackTimer = null;
             }
         }
 
@@ -2243,22 +2255,43 @@
                 return;
             }
 
-            bgVideo.pause();
+            const shouldBeMuted = bgVideo.muted;
+            bgVideoWaitingForFirstFrame = true;
+            bgVideo.style.visibility = "hidden";
+            bgVideo.muted = true;
             bgVideo.currentTime = 0;
 
-            bgVideoPauseAtStartHandler = () => {
+            const pauseOnFirstFrame = () => {
                 bgVideo.pause();
-                if (bgVideo.currentTime !== 0) {
-                    bgVideo.currentTime = 0;
-                }
+                bgVideoWaitingForFirstFrame = false;
+                bgVideo.muted = shouldBeMuted;
+                bgVideo.style.visibility = "";
                 clearBgVideoPauseAtStart();
             };
 
-            if (bgVideo.readyState >= 2) {
-                bgVideoPauseAtStartHandler();
+            if (typeof bgVideo.requestVideoFrameCallback === "function") {
+                bgVideoPauseAtStartFrameCallbackId =
+                    bgVideo.requestVideoFrameCallback(pauseOnFirstFrame);
             } else {
-                bgVideo.addEventListener("loadeddata", bgVideoPauseAtStartHandler, { once: true });
+                bgVideoPauseAtStartHandler = () => {
+                    requestAnimationFrame(() => requestAnimationFrame(pauseOnFirstFrame));
+                };
+                bgVideo.addEventListener("playing", bgVideoPauseAtStartHandler, { once: true });
             }
+
+            bgVideo.play().catch((error) => {
+                bgVideo.muted = shouldBeMuted;
+                bgVideoWaitingForFirstFrame = false;
+                bgVideo.style.visibility = "";
+                clearBgVideoPauseAtStart();
+                console.error("Background video first-frame playback failed:", error);
+            });
+            bgVideoPauseAtStartFallbackTimer = setTimeout(() => {
+                bgVideoPauseAtStartFallbackTimer = null;
+                if (!bgVideo.paused) {
+                    pauseOnFirstFrame();
+                }
+            }, 3000);
         }
 
         function resetBgFadeOut() {
@@ -2303,6 +2336,7 @@
                 rainController.stop();
                 return;
             }
+            clearBgVideoPauseAtStart();
             rainController.applyScene(scene);
             resetBgFadeOut();
             applyBgOverlay(scene);
@@ -2340,8 +2374,6 @@
                         bgVideo.load();
                     }
                     if (scene.bgVideoStart === "pause") {
-                        bgVideoWaitingForFirstFrame = false;
-                        bgVideo.style.visibility = "";
                         applyBgVideoStart(scene);
                     } else {
                         bgVideo.currentTime = 0;
@@ -2392,6 +2424,14 @@
                 if (noScroll) {
                     applyNoScrollFitMode(scene);
                 }
+            } else if (preserveSceneBg && isMovie && effectiveBgValue && scene.bgVideoStart) {
+                applyNoScrollFitMode(scene);
+                showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
+                applyBgVideoStart(scene);
+                lastBgType = "movie";
+                lastBgValue = effectiveBgValue;
+                lastUseMovieAudio = useMovieAudio;
+                lastMovieLoop = shouldMovieLoop;
             }
 
             if (!preserveSceneBg) {
