@@ -221,6 +221,14 @@
                 2px -2px 3px #000,
                 -2px 2px 3px #000;
         }
+        #story-text ruby,
+        #story-text rt {
+            line-height: 1;
+        }
+        #story-text rt {
+            font-size: 0.48em;
+            letter-spacing: 0;
+        }
 
         .page-turn-icon {
             display: inline-block;
@@ -1971,9 +1979,54 @@
 
         function formatTipsHtml(rawText) {
             const cleanText = stripControlTags(rawText);
-            return cleanText.replace(/\[\[(.*?)(?:\|(.*?))?\]\]/g, (match, key, label) => {
+            const tipsRegex = /\[\[(.*?)(?:\|(.*?))?\]\]/g;
+            let result = "";
+            let lastIndex = 0;
+            let match;
+
+            while ((match = tipsRegex.exec(cleanText)) !== null) {
+                result += formatYojijukugoRuby(cleanText.slice(lastIndex, match.index));
+
+                const key = match[1];
+                const label = match[2];
                 const displayLabel = label || key;
-                return `<span class="tips-word" onclick="openTips('${key}')">${displayLabel}</span>`;
+                const rubyLabel = formatYojijukugoRuby(displayLabel);
+                result += `<span class="tips-word" onclick="openTips('${key}')">${rubyLabel}</span>`;
+                lastIndex = tipsRegex.lastIndex;
+            }
+
+            result += formatYojijukugoRuby(cleanText.slice(lastIndex));
+            return result;
+        }
+
+        function formatYojijukugoRuby(text) {
+            if (!text) return "";
+
+            const dict = getDictValue("TIPS_DICT");
+            if (!dict || typeof dict !== "object") return text;
+
+            const readings = [];
+            for (const [key, tip] of Object.entries(dict)) {
+                if (Array.from(key).length !== 4 || !/[\u4e00-\u9fff々]/.test(key)) continue;
+                const title = tip && typeof tip.title === "string" ? tip.title : "";
+                const parenMatch = title.match(/[（(]([^）)]+)[）)]$/);
+                const bracketMatch = title.match(/【([^】]+)】$/);
+                const reading = (parenMatch ? parenMatch[1] : bracketMatch ? bracketMatch[1] : "").trim();
+                if (/^[ぁ-んァ-ヶー・\s]+$/.test(reading)) {
+                    readings.push({ word: key, reading });
+                }
+            }
+
+            if (readings.length === 0) return text;
+
+            readings.sort((a, b) => b.word.length - a.word.length);
+            const escapedWords = readings.map(({ word }) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+            const regex = new RegExp(`(${escapedWords.join("|")})`, "g");
+            const readingMap = new Map(readings.map(({ word, reading }) => [word, reading]));
+
+            return text.replace(regex, (word) => {
+                const reading = readingMap.get(word);
+                return reading ? `<ruby>${word}<rt>${reading}</rt></ruby>` : word;
             });
         }
 
