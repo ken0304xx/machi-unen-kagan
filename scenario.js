@@ -92,14 +92,6 @@ const TIPS_DICT = {
         title: "雲烟過眼（うんえんかがん）",
         body: "雲や霞が、眼前を過ぎ去っていくさま。物事を深く心に留めないこと"
     },
-    "老人": {
-        title: "伍長",
-        body: "宮下公園を拠点に仲間たちと暮らす老人。ホームレスのリーダー格で、穏やかな口調で誰にでも優しく接するが、人とのつながりが幅広く、謎めいた人物でもある。",
-        imageUrl: "./assets/movies/tips20.mp4",
-        bgmMute: true,
-        videoTransitionToTips: true,
-        bgLoop: false
-    },
     "コンビニ": {
         title: "コンビニ",
         body: "円山町『生活彩花』。本日より５日間、ぶっ通し耐久バイトの渡部英明がお客様をニコニコお迎えしている",
