@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>街 雲烟過眼 完全カタログ</title>
+  <style>
+    @page { size:A4 portrait; margin:0; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; padding:0; background:#17191a; }
+    body { font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; color:#252827; }
+    .page {
+      width:210mm; height:297mm; overflow:hidden; position:relative;
+      background:#f3f0e8; break-after:page; page-break-after:always;
+      padding:8mm 10mm 7mm;
+    }
+    .page:last-child { break-after:auto; page-break-after:auto; }
+    .eyebrow { display:flex; align-items:center; gap:3mm; margin-bottom:1.5mm; }
+    .eyebrow:before { content:""; width:9mm; height:.8mm; background:#963929; }
+    .kicker { color:#963929; font-size:7.5pt; font-weight:900; letter-spacing:.14em; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font-family:"Yu Mincho",Georgia,serif; font-size:17pt; line-height:1.15; margin:0 0 2mm; }
+    h3 { font-size:7.8pt; line-height:1.3; margin:0 0 1mm; }
+    p { font-size:6.4pt; line-height:1.45; margin:0; }
+    .rule { height:1px; background:#d2ccbd; margin:1.5mm 0 2mm; }
+    .num { position:absolute; right:9mm; bottom:5mm; color:#77766e; font-size:6.5pt; letter-spacing:.12em; }
+    .grid {
+      display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3, 1fr);
+      gap:2.5mm; height:268mm; align-content:start;
+    }
+    .card {
+      min-height:0; background:#faf8f1; border-top:.8mm solid #303535;
+      overflow:hidden; display:flex; flex-direction:column;
+    }
+    .card.video { border-top-color:#963929; }
+    .card.tip { border-top-color:#88754c; }
+    .card-header { flex:none; height:11mm; padding:1.2mm 2.5mm .8mm; overflow:hidden; border-bottom:1px solid #ddd7c9; }
+    .card-header h3 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tag { display:inline-block; padding:.35mm 1mm; margin-right:1mm; background:#343939; color:#fff; font-size:5pt; }
+    .tag.video { background:#963929; }
+    .tag.tip { background:#88754c; }
+    .media {
+      flex:1 1 auto; min-height:0; background:#252a29; display:flex;
+      align-items:center; justify-content:center; overflow:hidden; position:relative;
+    }
+    .media img { width:100%; height:100%; object-fit:contain; display:block; }
+    .media .placeholder { color:#fff; font-family:Georgia,serif; font-size:14pt; letter-spacing:.08em; }
+    .card-footer { flex:none; height:17mm; padding:1.5mm 2.5mm; overflow:hidden; }
+    .card-footer p { max-height:14mm; overflow:hidden; }
+    .card.text-only .media { display:none; }
+    .card.text-only .card-footer { flex:1 1 auto; height:auto; }
+    .card.text-only .card-footer p { max-height:none; }
+    .refs { color:#77766e; font-size:5.4pt; padding-top:.7mm; }
+  </style>
+</head>
+<body>
+  <main id="catalog"></main>
+  <script src="./scenario.js"></script>
+  <script src="./scenario2.js"></script>
+  <script>
+  (() => {
+    const scenario1 = Array.isArray(window.SCENARIO) ? window.SCENARIO : (typeof SCENARIO !== "undefined" ? SCENARIO : []);
+    const scenario2 = typeof SCENARIO2 !== "undefined" ? SCENARIO2 : [];
+    const scenes = scenario1.map((scene,index)=>({...scene,_part:1,_index:index+1}))
+      .concat(scenario2.map((scene,index)=>({...scene,_part:2,_index:index+1})));
+    const tips1 = typeof TIPS_DICT !== "undefined" ? TIPS_DICT : {};
+    const tips2 = typeof TIPS_DICT2 !== "undefined" ? TIPS_DICT2 : {};
+    const tips = {...tips1,...tips2};
+    const catalog = document.getElementById("catalog");
+    const slots = [];
+    const sceneMedia = new Map();
+    const emittedTips = new Set();
+
+    function cleanText(value) {
+      return String(value || "")
+        .replace(/<SE[^>]*>/g," ")
+        .replace(/<bgm[^>]*>/g," ")
+        .replace(/<bgValue[^>]*>/g," ")
+        .replace(/\[\[([^\]]+)]]/g,"$1")
+        .replace(/\s+/g," ").trim();
+    }
+    function summary(value) {
+      const text=cleanText(value);
+      if(!text) return "映像・音響のみの場面。";
+      const parts=text.split(/[。！？!?]/).filter(Boolean);
+      let result=parts.slice(0,2).join("。");
+      if(parts.length) result+="。";
+      return result.length>150?result.slice(0,147)+"…":result;
+    }
+    function normalize(value) {
+      let path=String(value||"").split(" ")[0];
+      if(path.startsWith("./")) path=path.slice(2);
+      return path;
+    }
+    function videoFramePath(videoPath,which) {
+      const file=videoPath.split("/").pop().replace(/\.mp4$/i,"");
+      const extension=file==="tips21" && which==="last"?"png":"jpg";
+      return `video-screenshots/${file}_${which}.${extension}`;
+    }
+    function imageType(path) {
+      return /\.(jpe?g|png)$/i.test(path);
+    }
+    function catalogImagePath(path) {
+      return path.replace(/^assets\//,"");
+    }
+    function makeSlot(data) {
+      slots.push(data);
+    }
+    function registerTip(key) {
+      if(emittedTips.has(key) || !Object.prototype.hasOwnProperty.call(tips,key)) return;
+      emittedTips.add(key);
+      const tip=tips[key]||{};
+      const asset=normalize(tip.imageUrl||"");
+      if(!asset || (!/\.mp4$/i.test(asset) && !imageType(asset))) return;
+      const title=tip.title||key;
+      const body=tip.body||"";
+      if(/\.mp4$/i.test(asset)) {
+        makeSlot({kind:"tip-video",title,caption:`${key}／動画・最初のフレーム`,description:body,media:videoFramePath(asset,"first"),ref:"TIPS"});
+        makeSlot({kind:"tip-video",title,caption:`${key}／動画・最終フレーム`,description:body,media:videoFramePath(asset,"last"),ref:"TIPS"});
+      } else if(imageType(asset)) {
+        makeSlot({kind:"tip-image",title,caption:key,description:body,media:catalogImagePath(asset),ref:"TIPS"});
+      }
+    }
+    function tipKeysInScene(scene) {
+      const text=String(scene.text||"");
+      const keys=[];
+      const regex=/\[\[([^\]]+)]]/g;
+      let match;
+      while((match=regex.exec(text))!==null) {
+        if(Object.prototype.hasOwnProperty.call(tips,match[1]) && !keys.includes(match[1])) keys.push(match[1]);
+      }
+      return keys;
+    }
+    function addScene(scene) {
+      const path=normalize(scene.bgValue||"");
+      const video=scene.bgType==="movie" || /\.mp4$/i.test(path);
+      const image=imageType(path);
+      let visualKey="";
+      if(video || image) visualKey=path;
+      else if(scene._part===1 && scene._index===3) visualKey="special:machi-title";
+      else if(scene.text && cleanText(scene.text)) visualKey=`text:${scene._part}:${scene._index}`;
+
+      if(visualKey) {
+        let record=sceneMedia.get(visualKey);
+        const label=`${scene._part===1?"第一部":"第二部"} ${scene.chapter||"場面"}`;
+        if(!record) {
+          record={labels:[label],summaries:[summary(scene.text)]};
+          sceneMedia.set(visualKey,record);
+          if(video) {
+            makeSlot({kind:"scene-video",title:label,caption:"動画／最初のフレーム",description:record.summaries[0],media:videoFramePath(path,"first"),ref:visualKey});
+            makeSlot({kind:"scene-video",title:label,caption:"動画／最終フレーム",description:record.summaries[0],media:videoFramePath(path,"last"),ref:visualKey});
+          } else if(image) {
+            makeSlot({kind:"scene-image",title:label,caption:"場面写真",description:record.summaries[0],media:catalogImagePath(path),ref:visualKey});
+          } else if(visualKey==="special:machi-title") {
+            makeSlot({kind:"scene-special",title:label,caption:"背景なし",description:"黒地の中央に「- machi -」のみを表示。",media:"special",ref:visualKey});
+          } else {
+            makeSlot({kind:"scene-text",title:label,caption:"場面概要",description:record.summaries[0],media:"",ref:visualKey});
+          }
+        } else {
+          if(!record.labels.includes(label)) record.labels.push(label);
+          const value=summary(scene.text);
+          if(value && !record.summaries.includes(value)) record.summaries.push(value);
+          const title=record.labels.slice(0,2).join("／")+(record.labels.length>2?` ほか${record.labels.length-2}場面`:"");
+          const description=record.summaries.slice(0,3).join(" ");
+          slots.forEach(slot=>{
+            if(slot.ref===visualKey) {
+              slot.title=title;
+              slot.description=description;
+            }
+          });
+        }
+      }
+      tipKeysInScene(scene).forEach(registerTip);
+    }
+    scenes.forEach(addScene);
+    Object.keys(tips).forEach(registerTip);
+
+    function escape(value) {
+      return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    }
+    function cardHtml(slot) {
+      const isTip=slot.kind.startsWith("tip");
+      const isVideo=slot.kind.includes("video");
+      const textOnly=!slot.media && slot.kind!=="scene-special";
+      const media=slot.kind==="scene-special"
+        ? `<div class="media"><span class="placeholder">- machi -</span></div>`
+        : (slot.media ? `<div class="media"><img src="${escape(slot.media)}" alt="${escape(slot.title)}"></div>` : "");
+      const typeTag=isTip?'<span class="tag tip">TIPS</span>':(isVideo?'<span class="tag video">VIDEO FRAME</span>':'<span class="tag">SCENE</span>');
+      return `<article class="card ${isTip?"tip":""} ${isVideo?"video":""} ${textOnly?"text-only":""}">
+        <div class="card-header">${typeTag}<span class="tag">${escape(slot.caption)}</span><h3>${escape(slot.title)}</h3></div>
+        ${media}
+        <div class="card-footer"><p>${escape(slot.description||"")}</p>${slot.ref==="TIPS"?'<div class="refs">TIPS</div>':""}</div>
+      </article>`;
+    }
+    const perPage=6;
+    const pageCount=Math.ceil(slots.length/perPage);
+    for(let i=0;i<slots.length;i+=perPage) {
+      const chunk=slots.slice(i,i+perPage);
+      const pageIndex=i/perPage+1;
+      const page=document.createElement("section");
+      page.className="page";
+      const first=chunk[0];
+      const heading=first.kind.startsWith("tip")?"TIPS／登場順":"場面・写真・動画／登場順";
+      page.innerHTML=`
+        <div class="eyebrow"><span class="kicker">${escape(heading)}</span></div>
+        <h1>街　雲烟過眼　全体記録</h1>
+        <div class="rule"></div>
+        <div class="grid">${chunk.map(cardHtml).join("")}</div>
+        <div class="num">${String(pageIndex).padStart(2,"0")} / ${String(pageCount).padStart(2,"0")}</div>`;
+      catalog.appendChild(page);
+    }
+  })();
+  </script>
+</body>
+</html>
