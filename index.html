@@ -2244,6 +2244,15 @@
         function applyBgVideoStart(scene) {
             clearBgVideoPauseAtStart();
 
+            if (scene && scene.bgVideoStart === "continue") {
+                if (!bgVideo.ended) {
+                    bgVideo.play().catch((error) => {
+                        console.error("Background video continuation failed:", error);
+                    });
+                }
+                return;
+            }
+
             if (!scene || scene.bgVideoStart === "play") {
                 bgVideo.currentTime = 0;
                 bgVideo.play().catch(() => {});
@@ -2340,21 +2349,37 @@
             rainController.applyScene(scene);
             resetBgFadeOut();
             applyBgOverlay(scene);
-            const isMovie = isMovieBgType(scene.bgType);
+            const shouldContinueBgVideo = scene.bgVideoStart === "continue";
+            const isMovie = isMovieBgType(scene.bgType) || shouldContinueBgVideo;
             const isImplicitImage = !isMovie && !scene.bgType &&
                 /\.(?:jpe?g|png|gif|webp|bmp|avif)(?:[?#].*)?$/i.test(String(scene.bgValue || "").trim());
             const isImage = scene.bgType === "image" || isImplicitImage;
-            const useMovieAudio = Boolean(isMovie && scene.useMovieAudio);
-            const shouldMovieLoop = Boolean(isMovie && isMovieLoopEnabled(scene));
+            const useMovieAudio = Boolean(isMovie && (
+                shouldContinueBgVideo && scene.useMovieAudio === undefined
+                    ? lastUseMovieAudio
+                    : scene.useMovieAudio
+            ));
+            const shouldMovieLoop = Boolean(isMovie && (
+                shouldContinueBgVideo && scene.loop === undefined && scene.bgLoop === undefined
+                    ? lastMovieLoop
+                    : isMovieLoopEnabled(scene)
+            ));
             const parsedBg = (!isMovie && isImage)
                 ? parseBgValue(scene.bgValue)
                 : { url: scene.bgValue || "", durationMs: DEFAULT_BG_FADE_MS };
             const effectiveBgValue = (!isMovie && isImage)
                 ? parsedBg.url
-                : scene.bgValue;
+                : shouldContinueBgVideo
+                    ? lastBgType === "movie" ? lastBgValue : ""
+                    : scene.bgValue;
+            const effectiveBgType = isMovie ? "movie" : isImage ? "image" : scene.bgType;
+
+            if (shouldContinueBgVideo && (!effectiveBgValue || lastBgType !== "movie")) {
+                console.error("Cannot continue background video: no previous movie background is available.");
+            }
 
             const isSameBg =
-                scene.bgType === lastBgType &&
+                effectiveBgType === lastBgType &&
                 effectiveBgValue === lastBgValue &&
                 useMovieAudio === lastUseMovieAudio &&
                 shouldMovieLoop === lastMovieLoop;
@@ -2367,13 +2392,16 @@
                     bgContainer.style.backgroundImage = "none";
                     bgContainer.style.background = "#000";
                     showBgVideoImmediate({ loop: shouldMovieLoop, muted: !useMovieAudio });
-                    if (bgVideo.getAttribute("src") !== effectiveBgValue) {
+                    const isNewVideoSource = bgVideo.getAttribute("src") !== effectiveBgValue;
+                    if (isNewVideoSource) {
                         bgVideoWaitingForFirstFrame = true;
                         bgVideo.style.visibility = "hidden";
                         bgVideo.src = effectiveBgValue;
                         bgVideo.load();
                     }
                     if (scene.bgVideoStart === "pause") {
+                        applyBgVideoStart(scene);
+                    } else if (scene.bgVideoStart === "continue" && !isNewVideoSource) {
                         applyBgVideoStart(scene);
                     } else {
                         bgVideo.currentTime = 0;
@@ -2398,7 +2426,7 @@
                     bgContainer.style.background = effectiveBgValue || "#0b0b0b";
                 }
 
-                lastBgType = isMovie ? "movie" : isImage ? "image" : scene.bgType;
+                lastBgType = effectiveBgType;
                 lastBgValue = effectiveBgValue;
                 lastUseMovieAudio = useMovieAudio;
                 lastMovieLoop = shouldMovieLoop;
@@ -2572,22 +2600,34 @@
             const scene = scenarioList ? scenarioList[page.sceneIndex] : null;
 
             if (isAtPageEnd && hasNextDisplayPage && scene && scene.bgFadeOut === true) {
+                let fadeOutDurationMs = BG_FADE_OUT_MS;
+                if (scene.bgFadeOutDurationMs !== undefined) {
+                    if (Number.isFinite(scene.bgFadeOutDurationMs) && scene.bgFadeOutDurationMs >= 0) {
+                        fadeOutDurationMs = scene.bgFadeOutDurationMs;
+                    } else {
+                        console.error("Invalid bgFadeOutDurationMs:", scene.bgFadeOutDurationMs);
+                    }
+                }
+
                 isBgFadingOut = true;
                 prevBtn.disabled = true;
                 nextBtn.disabled = true;
                 bgContainer.classList.add("bg-fade-out");
+                bgContainer.style.transition = `opacity ${fadeOutDurationMs}ms ease`;
                 bgContainer.style.opacity = "0";
                 if (bgVideo.style.display !== "none") {
-                    bgVideo.style.transition = `opacity ${BG_FADE_OUT_MS}ms ease`;
+                    bgVideo.style.transition = `opacity ${fadeOutDurationMs}ms ease`;
                     bgVideo.style.opacity = "0";
                 }
 
                 bgFadeOutTimer = setTimeout(() => {
                     bgFadeOutTimer = null;
                     isBgFadingOut = false;
+                    bgContainer.style.transition = "";
+                    bgVideo.style.transition = "";
                     hideBgVideoImmediate();
                     loadDisplayPage(currentDisplayPageIndex + 1, true, { fromBack: false });
-                }, BG_FADE_OUT_MS);
+                }, fadeOutDurationMs);
                 return;
             }
 

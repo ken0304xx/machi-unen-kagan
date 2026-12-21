@@ -1219,17 +1219,32 @@ const SCENARIO2 = [
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
-        text: "「ワニさんでいい」\n老人は若者の手をシッカリと握った。\n「もしかしたら、ワシを人間扱いしてくれたのは、生れてこの方、きみがはじめてだったかも知れん」\n「ぼくも名残り惜しいです。お元気で」\n「[[一路平安]]」\n若者は去った。\n「もあい……」\n老人はしばらく若者の後姿を見送った。\n<bgm>「篠田正志……たしか、篠田正和の妻、篠田まさえの長男坊だ。イイ若者に育った」",
-        bgType: "image",
-        bgValue: "./assets/images/jpg/203610.jpg",
+        text: "「ワニさんでいい」\n老人は若者の手をシッカリと握った。\n「もしかしたら、ワシを人間扱いしてくれたのは、生れてこの方、きみがはじめてだったかも知れん」\n「ぼくも名残り惜しいです。お元気で」\n「[[一路平安]]」\n若者は去った。\n「もあい……」\n老人はしばらく若者の後姿を見送った。",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "./assets/movies/kaizuka.mp4",
+        bgVideoStart: "pause",
         bgm: "ワニ次郎の告白"
     },
     {
         chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
-        text: "――老人は、若者の幼いころをよく知っていた。",
-        bgType: "image",
-        bgValue: "",
+        text: "",
+        bgType: "movie",
+        scroll: "none",
+        bgValue: "./assets/movies/kaizuka.mp4",
+        bgVideoStart: "start",
+        bgVideoAutoNext: true,
+        bgFadeOut: true,
+        bgFadeOutDurationMs: 3000,
+        useMovieAudio: true,
         bgm: ""
+    },
+    {
+        chapter: "PM05:20 - 松濤公園（本音と七曜会の誘い）",
+        text: "――老人は、若者の幼いころをよく知っていた。",
+        bgType: "color",
+        bgValue: "#000",
+        scroll: "none"
     },
     {
         chapter: "PM05:30 - 海塚邸（着替えと電話・金塊マット）",
