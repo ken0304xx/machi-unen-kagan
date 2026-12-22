@@ -15,6 +15,7 @@ const cachePromise = caches.open(CACHE_NAME);
 
 function isAppSource(url) {
     return [
+        "/index.html",
         "/pwa.js",
         "/scenario.js",
         "/scenario2.js",
@@ -155,7 +156,7 @@ self.addEventListener("fetch", (event) => {
         const cache = await cachePromise;
         if (request.mode === "navigate") {
             try {
-                const response = await fetch(request);
+                const response = await fetch(request, { cache: "no-cache" });
                 if (response.ok) await cache.put(request, response.clone());
                 return response;
             } catch (_) {
@@ -166,14 +167,19 @@ self.addEventListener("fetch", (event) => {
         }
 
         if (request.headers.has("range")) {
+            try {
+                const response = await fetch(request, { cache: "no-cache" });
+                if (response.ok) return response;
+            } catch (_) {
+                // Fall back to the complete cached media file when offline.
+            }
             const cached = await cache.match(url.href);
-            if (cached) return cachedRangeResponse(request, cached);
-            return fetch(request);
+            return cached ? cachedRangeResponse(request, cached) : Response.error();
         }
 
         if (isAppSource(url)) {
             try {
-                const response = await fetch(request);
+                const response = await fetch(request, { cache: "no-cache" });
                 if (response.ok && response.status === 200) {
                     await cache.put(request, response.clone());
                 }
@@ -183,17 +189,14 @@ self.addEventListener("fetch", (event) => {
             }
         }
 
-        const cached = await cache.match(request);
-        if (cached) return cached;
-
         try {
-            const response = await fetch(request);
+            const response = await fetch(request, { cache: "no-cache" });
             if (response.ok && response.status === 200) {
                 await cache.put(request, response.clone());
             }
             return response;
         } catch (_) {
-            return Response.error();
+            return (await cache.match(request)) || Response.error();
         }
     })());
 });

@@ -138,7 +138,14 @@
         }
 
         try {
-            registration = await navigator.serviceWorker.register("./sw.js");
+            registration = await navigator.serviceWorker.register("./sw.js", {
+                updateViaCache: "none"
+            });
+            try {
+                await registration.update();
+            } catch (error) {
+                console.warn("Could not check for a PWA update:", error);
+            }
             await navigator.serviceWorker.ready;
             await updateCacheStatus();
         } catch (error) {
