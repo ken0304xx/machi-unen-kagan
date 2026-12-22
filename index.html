@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#050505">
+    <link rel="manifest" href="./manifest.webmanifest">
     <title>サウンドノベル 街 雲煙過眼</title>
     <style>
         * {
@@ -351,6 +353,34 @@
             margin: 2px 0 0;
             padding-left: 1.5em;
         }
+        #offline-save {
+            display: grid;
+            gap: 4px;
+            justify-items: start;
+            font-size: clamp(12px, 1.4vw, 15px);
+            line-height: 1.4;
+        }
+        #offline-save-button {
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid #ffd54f;
+            border-radius: 4px;
+            background: #171717;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+        }
+        #offline-save-button:disabled {
+            opacity: 0.6;
+        }
+        #offline-progress {
+            width: min(100%, 360px);
+            height: 12px;
+            accent-color: #ffd54f;
+        }
+        #offline-status {
+            margin: 0;
+        }
         #chapter-list {
             display: flex;
             flex-direction: column;
@@ -503,11 +533,17 @@
             <section id="start-screen" aria-labelledby="start-title">
                 <h1 id="start-title">サウンドノベル 街 雲煙過眼</h1>
                 <div id="start-notice">
-                    <p>プレイ時には以下を実施する。</p>
+                    <p>オフラインで利用する場合:</p>
                     <ul>
-                        <li>キャッシュクリアー実施する</li>
+                        <li>事前に「オフライン用に保存」を完了する</li>
+                        <li>保存後にキャッシュやサイトデータを削除しない</li>
                         <li>通知オフの表示</li>
                     </ul>
+                </div>
+                <div id="offline-save">
+                    <button id="offline-save-button" type="button" disabled>オフライン用に保存（約587 MiB）</button>
+                    <progress id="offline-progress" max="349" value="0" hidden></progress>
+                    <p id="offline-status" aria-live="polite">オフライン保存の準備中です。</p>
                 </div>
                 <h2>チャプター一覧</h2>
                 <div id="chapter-list"></div>
@@ -2998,5 +3034,6 @@
 
         initScenarioApp(0, true);
     </script>
+    <script src="./pwa.js"></script>
 </body>
 </html>
